@@ -149,6 +149,7 @@ input:focus-visible + .button { outline: 3px solid var(--gain); outline-offset: 
 table { border-collapse: collapse; width: 100%; font-size: .9375rem; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; vertical-align: top; padding: .65rem 1.25rem .65rem 0; border-bottom: 1px solid var(--line); }
 th { font-weight: 600; }
+#filings td:nth-child(2) { white-space: pre-wrap; } /* the type exactly as written, spaces included */
 .details { display: flex; flex-wrap: wrap; gap: .1rem 1.25rem; }
 tr.skipped td:first-child { border-left: 4px solid var(--mark); padding-left: .6rem; }
 
@@ -183,6 +184,7 @@ footer { padding-block: .75rem 1.25rem; font-size: .875rem; }
   .year .profit { grid-column: 4; }
   .year .more-detail { padding-left: 6.5rem; }
   #filings td:nth-child(-n+4) { white-space: nowrap; }
+  #filings td:nth-child(2) { white-space: pre; }
   #filings td:first-child { white-space: normal; min-width: 4rem; max-width: 12rem; }
 }
 

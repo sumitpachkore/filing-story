@@ -1,4 +1,6 @@
 // Step 2: is this usable? Bad records are set aside with a reason, never guessed at.
+import { FILING_TYPES } from './settings.js';
+
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
 const isText = (value) => typeof value === 'string' && value.trim() !== '';
@@ -14,17 +16,24 @@ export function yearStart(value) {
   return plausible && (start + 1) % 100 === Number(match[2]) ? start : null;
 }
 
+// " ACCOUNTS " -> "Accounts". A type we don't know, such as "Acounts" -> null, never a guess.
+export function filingType(value) {
+  const plain = (text) => String(text ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+  return FILING_TYPES.find((type) => plain(type) === plain(value)) ?? null;
+}
+
 function problemWith(record) {
   if (!isObject(record)) return 'It isn’t a filing record.';
   if (!isText(record.id)) return 'It has no filing ID.';
   if (!isText(record.form)) return 'It doesn’t say what type of filing it is.';
-  if (record.form === 'Accounts') {
+  const type = filingType(record.form); // an unknown type passes: clean.js sets it aside and reports it
+  if (type === 'Accounts') {
     if (yearStart(record.financial_year) === null) return 'Its financial year is missing or unreadable.';
     if (!isNumber(record.revenue)) return 'Its revenue isn’t a number.';
     if (!isNumber(record.profit)) return 'Its profit isn’t a number.';
     if (record.revenue < 0) return 'Its revenue is below zero.';
   }
-  if (record.form === 'Annual return' && yearStart(record.financial_year) === null) {
+  if (type === 'Annual return' && yearStart(record.financial_year) === null) {
     return 'Its financial year is missing or unreadable.';
   }
   return null;

@@ -189,3 +189,8 @@ test('every correction records the original, the value used and the reason', () 
     for (const key of ['id', 'field', 'original', 'used', 'reason', 'certainty']) assert.ok(c[key], `${c.id} ${key}`);
   }
 });
+
+test('rule 2: copies that differ only in how the type is written count once', () => {
+  const copy = accounts(2018, 100);
+  assert.equal(clean([copy, { ...copy, form: ' ACCOUNTS' }]).accounts.length, 1);
+});

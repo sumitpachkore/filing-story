@@ -4,7 +4,7 @@
 //   findings:    { type, ids, years, ...facts } - story.js puts these into words
 // No rule may mention a particular filing ID.
 import { SETTINGS, LAKHS_PER_UNIT } from './settings.js';
-import { yearStart } from './check.js';
+import { filingType, yearStart } from './check.js';
 import { yearOfDate } from './format.js';
 import { groupBy, last, sorted } from './helpers.js';
 
@@ -18,17 +18,22 @@ const sameText = (a, b) => String(a ?? '').trim().toLowerCase() === String(b ?? 
 const timesApart = (a, b) => Math.max(a / b, b / a);
 
 export function clean(records, { skipped = [], today = new Date().toISOString().slice(0, 10) } = {}) {
+  const all = records.map((raw) => ({ raw, id: raw.id, form: filingType(raw.form), year: yearStart(raw.financial_year) }));
   const state = {
-    filings: records.map((raw) => ({ raw, id: raw.id, form: raw.form, year: yearStart(raw.financial_year) })),
+    filings: all.filter((f) => f.form),
+    unrecognised: all.filter((f) => !f.form), // no rule uses these, because we don't know what they are
     corrections: [],
     findings: [],
     accounts: [],
     unreadableYears: skipped
-      .filter(({ record }) => record?.form === 'Accounts')
+      .filter(({ record }) => filingType(record?.form) === 'Accounts')
       .map(({ record }) => yearStart(record.financial_year))
       .filter((year) => year !== null),
   };
 
+  if (state.unrecognised.length) {
+    state.findings.push({ type: 'unknown-type', ids: state.unrecognised.map((f) => f.id), years: [], filings: state.unrecognised });
+  }
   fixDates(state, today);
   removeDuplicates(state);
   convertUnits(state);
@@ -74,7 +79,7 @@ function fixDates(state, today) {
 // Rule 2: the same ID with the same content is one filing.
 function removeDuplicates(state) {
   const content = (filing) => JSON.stringify(
-    Object.entries({ ...filing.raw, filed: filing.filed ?? filing.raw.filed }).sort(([a], [b]) => (a < b ? -1 : 1)),
+    Object.entries({ ...filing.raw, form: filing.form, filed: filing.filed ?? filing.raw.filed }).sort(([a], [b]) => (a < b ? -1 : 1)),
   );
   const groups = groupBy(state.filings, (filing) => filing.id);
   state.filings = [];

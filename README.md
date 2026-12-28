@@ -23,7 +23,7 @@ npm test
 | Step | File | What it does |
 |---|---|---|
 | 1. Load | `js/load.js` | Gets the JSON from the site or from a file the visitor picks |
-| 2. Check | `js/check.js` | Stops on unusable files, and sets bad records aside with a reason |
+| 2. Check | `js/check.js` | Stops on unusable files, sets bad records aside with a reason, and matches filing types |
 | 3. Clean | `js/clean.js` | Applies eight general rules and records every correction |
 | 4. Build the story | `js/story.js` | Turns the clean data into headlines, years and explanations |
 | 5. Display | `js/view.js`, `js/chart.js` | Puts the story on the page and draws the charts |
@@ -31,6 +31,8 @@ npm test
 `js/main.js` runs the steps in order. `js/format.js` and `js/helpers.js` hold small shared functions. Only step 5 touches the page.
 
 ## The cleaning rules
+
+Capital letters and extra spaces in filing types are ignored. A type that still isn't recognised, such as "Acounts", is never guessed at: the filing stays in the list as written, isn't used in the story, and is reported under "What we found". The known types are listed in `js/settings.js`.
 
 1. Dates written day first are converted to one format.
 2. Filings with the same ID and the same content count once.

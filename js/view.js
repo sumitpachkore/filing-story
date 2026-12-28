@@ -31,6 +31,7 @@ export function showStory(story, sourceText) {
   $('test-tool').open = false;
   $('story').hidden = false; // the charts need a visible container to measure
   drawCharts($('charts'), story.chart);
+  $('years-section').hidden = story.years.length === 0;
   $('years').replaceChildren(...showInParts(story.years, SETTINGS.yearsShown, 'years', yearCard));
   $('found-lead').textContent = story.issues.length
     ? 'Each problem, and what we did about it. Open one for the details.'

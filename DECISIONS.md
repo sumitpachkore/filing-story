@@ -18,3 +18,4 @@ How the page handles the data in `filings.json`. The source file itself is never
 | 12 | Mixed units | Show them as a main issue in "What we found". | Comparing the raw numbers would give a badly wrong story. |
 | 13 | Story wording | Generate it from the data, and never state a cause the filings don't prove. | Filings show what happened and when, not why. |
 | 14 | Opening | Tell it as growth, setback and recovery only when the figures have that shape; otherwise describe them plainly. | The same page must stay truthful for other data. |
+| 15 | Filing types | Ignore capital letters and extra spaces. If a type still isn't recognised, don't guess: list it as written, leave it out of the story, and say so. | "ACCOUNTS" can only mean Accounts, but "Acounts" is a guess, and a wrong guess would put wrong figures in the story. |

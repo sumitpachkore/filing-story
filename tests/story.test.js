@@ -69,7 +69,7 @@ test('every filing is listed as supplied, including the duplicate', () => {
 });
 
 test('a file with events but no accounts still tells a story', () => {
-  const small = tell({ filings: [{ id: 'A', form: 'Director left', filed: '2020-05-01' }, { id: 'B', form: 'New form', filed: '2021-05-01' }] });
+  const small = tell({ filings: [{ id: 'A', form: 'Director left', filed: '2020-05-01' }, { id: 'B', form: 'Director joined', filed: '2021-05-01' }] });
   assert.equal(small.latest, null);
   assert.deepEqual(small.chart, []);
   assert.equal(small.years.length, 2);
@@ -180,4 +180,46 @@ test('each year with events has one short line, and other years have none', () =
 
 test('late accounts are described as later than usual', () => {
   assert.doesNotMatch(JSON.stringify(story), /filed late\b/i);
+});
+
+// The same filings with every type rewritten.
+const retype = (change) => ({ ...raw, filings: raw.filings.map((f) => ({ ...f, form: change(f.form) })) });
+
+test('capital letters and extra spaces in any filing type change nothing in the story', () => {
+  const told = ({ filings, ...rest }) => rest;
+  for (const change of [(t) => t.toUpperCase(), (t) => t.toLowerCase(), (t) => `  ${t.replace(' ', '   ')}\t`]) {
+    assert.deepEqual(told(tell(retype(change))), told(story));
+  }
+});
+
+test('the list of filings shows each type exactly as written', () => {
+  const loud = retype((t) => ` ${t.toUpperCase()}  `);
+  assert.deepEqual(tell(loud).filings.map((f) => f.form), loud.filings.map((f) => f.form));
+  assert.ok(tell(loud).filings.every((f) => !f.skipped));
+});
+
+test('an unrecognised type is reported and listed, but never used', () => {
+  const misspelt = { ...raw, filings: raw.filings.map((f) => (f.id === 'S1042' ? { ...f, form: 'Acounts' } : f)) };
+  const result = tell(misspelt);
+  const issue = result.issues.find((i) => i.type === 'unknown-type');
+  assert.match(issue.found, /S1042 is written “Acounts”/);
+  assert.equal(issue.smaller, false);
+  assert.ok(issue.title.length <= 42 && issue.short.length <= 42);
+
+  const listed = result.filings.find((f) => f.id === 'S1042');
+  assert.equal(listed.form, 'Acounts');
+  assert.match(listed.skipped, /recognise/);
+
+  const missed = result.years.find((y) => y.name === '2017-18');
+  assert.equal(missed.figures, null);
+  assert.match(missed.notes[0].text, /S1042.*Acounts/);
+  assert.ok(result.years.every((y) => !JSON.stringify(y.events).includes('Acounts')));
+});
+
+test('a file with only unrecognised types says why there are no figures', () => {
+  const result = tell(retype(() => 'Acounts'));
+  assert.match(result.headline, /no usable accounts/);
+  assert.match(result.summary.join(' '), /don’t recognise the type of 19 filings, including “Acounts”/);
+  assert.deepEqual(result.years, []);
+  assert.equal(result.filings.length, 19);
 });

@@ -1,7 +1,8 @@
 // Step 4: turn cleaned filings into words. Everything here comes from the data.
 // Say what the filings show and when. Never say why: filings don't prove causes.
-import { SETTINGS } from './settings.js';
+import { FILING_TYPES, SETTINGS } from './settings.js';
 import * as format from './format.js';
+import { filingType } from './check.js';
 import { sorted } from './helpers.js';
 
 const { money, yearName, yearOfDate, yearRanges, list, count } = format;
@@ -18,7 +19,7 @@ export function buildStory(cleaned, { company, filings, skipped }) {
   const issues = buildIssues(cleaned, skipped);
   return {
     company, years, issues,
-    ...buildOpening(cleaned),
+    ...buildOpening(cleaned, years),
     chart: buildChart(cleaned),
     filings: listFilings(filings, skipped),
   };
@@ -26,9 +27,13 @@ export function buildStory(cleaned, { company, filings, skipped }) {
 
 /* The opening: a short story, and the latest figures */
 
-function buildOpening({ accounts, missingAccounts }) {
+function buildOpening({ accounts, missingAccounts, unrecognised }, years) {
   if (!accounts.length) {
-    return { headline: 'These filings contain no usable accounts', summary: ['Revenue and profit can’t be shown, but the other events are listed below.'], latest: null };
+    const summary = [years.length ? 'Revenue and profit can’t be shown, but what we could read is listed below.' : 'Revenue and profit can’t be shown.'];
+    if (unrecognised.length) {
+      summary.push(`We don’t recognise the type of ${count(unrecognised.length, 'filing')}, including “${unrecognised[0].raw.form.trim()}”.`);
+    }
+    return { headline: 'These filings contain no usable accounts', summary, latest: null };
   }
   const last = accounts[accounts.length - 1];
   const { headline, summary } = growthSetbackRecovery(accounts, missingAccounts) ?? plainOpening(accounts, missingAccounts);
@@ -148,6 +153,12 @@ function buildYears(cleaned) {
     // "Revenue grew 55%" already says it, unless the comparison itself needs explaining.
     const saidInTitle = title.includes('%') && previous.year === year - 1 && !isReading(previous);
     const notes = account ? accountNotes(account, incorporated) : [];
+    // Without this, "Accounts not in this file" would hide a filing that may be a misspelt set of accounts.
+    if (!account) {
+      for (const f of cleaned.unrecognised.filter((u) => u.year === year)) {
+        notes.push({ tag: 'Unknown type', text: `${f.id} is for this year, but we don’t recognise its type, “${f.raw.form.trim()}”.` });
+      }
+    }
     // The loan warning itself is given once, under "What we found".
     const loanDoubt = findings.some((f) => f.type === 'loan-order' && inYear.some((event) => f.ids.includes(event.id)));
     if (loanDoubt) notes.push({ tag: 'Loan dates', text: 'See “What we found in the data”.' });
@@ -219,10 +230,8 @@ function eventLine(events, loanDoubt) {
   const directors = [['Director left', 'left'], ['Director joined', 'joined']]
     .filter(([form]) => of(form).length).map(([form, verb]) => `${list(names(form))} ${verb}`);
   if (directors.length) parts.push(`Directors: ${directors.join(', ')}`);
-  parts.push(...events.filter((f) => !KNOWN_EVENTS.includes(f.form)).map((f) => `${f.form} filed`));
   return parts.join('; ');
 }
-const KNOWN_EVENTS = ['Incorporation', 'Share allotment', 'Loan registered', 'Loan repaid', 'Director left', 'Director joined'];
 
 function eventText({ form, raw, amount }) {
   const sum = amount === undefined ? 'an amount not given' : money(amount);
@@ -237,7 +246,7 @@ function eventText({ form, raw, amount }) {
     case 'Loan repaid': return `A loan from ${lender} was recorded as repaid, for ${sum}.`;
     case 'Director left': return `${raw.name ?? 'An unnamed director'} left as a director.`;
     case 'Director joined': return `${raw.name ?? 'An unnamed director'} joined as a director.`;
-    default: return `${form} filed.`;
+    default: return '';
   }
 }
 
@@ -271,6 +280,12 @@ function buildChart({ accounts, unreadableYears }) {
 // title and short are the two lines always on show, so keep them to about 40 characters.
 // found and did are the full explanation, with filing IDs, shown when opened.
 const WORDS = {
+  'unknown-type': (f) => ({
+    title: `${count(f.filings.length, 'filing')} of a type we don’t recognise`,
+    short: 'Kept in the list, not in the story.',
+    found: `${list(f.filings.slice(0, 5).map((u) => `${u.id} is written “${u.raw.form.trim()}”`))}.${f.filings.length > 5 ? ` And ${f.filings.length - 5} more.` : ''} We recognise ${list(FILING_TYPES)}.`,
+    did: 'We didn’t guess what was meant, so nothing from these filings is used in the story. If a type is misspelt, a year we show as missing may be one of these. They are marked in the list of filings.',
+  }),
   'unit-reading': (f) => ({
     title: `${yearName(f.years[0])} accounts: unit looks wrong`,
     short: `Read as ${f.account.readAs}, not ${f.account.unit}. Our reading.`,
@@ -412,7 +427,7 @@ function listFilings(filings, skipped) {
       details: Object.entries(rest).filter(([, value]) => text(value) !== '').map(([key, value]) => ({
         name: FIELD_NAMES[key] ?? key, value: Array.isArray(value) ? value.map(text).join(', ') : text(value),
       })),
-      skipped: reasons.get(index + 1) ?? '',
+      skipped: reasons.get(index + 1) ?? (filingType(form) ? '' : 'We don’t recognise this filing type.'),
     };
   });
 }

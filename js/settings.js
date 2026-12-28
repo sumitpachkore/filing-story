@@ -21,6 +21,12 @@ export const SETTINGS = {
   maxFileBytes: 5 * 1024 * 1024,
 };
 
+// Every filing type the page understands. Capital letters and extra spaces are ignored when matching.
+export const FILING_TYPES = [
+  'Accounts', 'Annual return', 'Incorporation', 'Share allotment',
+  'Loan registered', 'Loan repaid', 'Director joined', 'Director left',
+];
+
 // How many lakhs one of each unit is worth.
 export const LAKHS_PER_UNIT = { rupees: 1 / 100000, lakhs: 1, crores: 100 };
 
