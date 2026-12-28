@@ -14,8 +14,11 @@ const story = tell(raw);
 const year = (name) => story.years.find((y) => y.name === name);
 
 test('the headline and summary come from the figures', () => {
-  assert.equal(story.headline, 'Revenue grew from ₹18.4 lakh to ₹11.25 crore in 8 years');
-  assert.match(story.summary.join(' '), /loss in 2016-17 and 2019-20/);
+  assert.equal(story.headline, 'Growth, a setback in 2019-20, then recovery');
+  assert.equal(story.summary.join(' '), 'Revenue grew from ₹18.4 lakh in 2016-17 to ₹2.15 crore in 2018-19, and an early loss gave way to profit. '
+    + 'In 2019-20, revenue fell to ₹1.98 crore, with a ₹22.6 lakh loss. Accounts for 2020-21 are not in this file. '
+    + 'The 2021-22 accounts show higher revenue of ₹4.13 crore and a ₹29.8 lakh profit. '
+    + 'By 2024-25, revenue had reached ₹11.25 crore, with a ₹1.02 crore profit.');
   assert.equal(tell({ ...raw, filings: raw.filings.filter((f) => f.id === 'S1014') }).headline, 'Revenue was ₹18.4 lakh in 2016-17');
 });
 
@@ -103,4 +106,27 @@ test('text uses crores from 1 crore up and lakhs below, and charts stay in lakhs
   assert.equal(story.chart[2].revenue, 214.7);
   const told = JSON.stringify([story.headline, story.summary, story.latest, story.years, story.issues.map((i) => [i.found, i.did])]);
   assert.doesNotMatch(told, /₹[\d,]*\d{3}(\.\d+)? lakh/, 'no text shows 100 lakh or more');
+});
+
+// [revenue, profit] for each year from 2016-17
+const tellYears = (...pairs) => tell({ filings: pairs.map(([revenue, profit], i) => ({
+  id: `Y${i}`, form: 'Accounts', filed: `${2017 + i}-10-20`, financial_year: `${2016 + i}-${17 + i}`, unit: 'lakhs', revenue, profit,
+})) });
+
+test('growth, setback and recovery is told only when the figures have that shape', () => {
+  assert.match(tellYears([10, 1], [20, 2], [15, -1], [30, 3]).headline, /setback in 2018-19, then recovery/);
+  assert.match(tellYears([10, 1], [20, 2], [15, 1], [12, -1], [30, 3]).headline, /setback in 2018-19 to 2019-20/);
+  const others = {
+    'steady growth': [[10, 1], [20, 2], [30, 3]],
+    'no recovery yet': [[10, 1], [20, 2], [15, -1]],
+    'only partly recovered': [[10, 1], [20, 2], [12, -1], [15, 1]],
+    'two setbacks': [[10, 1], [20, 2], [15, 1], [30, 3], [25, 2], [40, 4]],
+    'no growth first': [[20, 2], [10, 1], [30, 3]],
+  };
+  for (const [name, figures] of Object.entries(others)) assert.match(tellYears(...figures).headline, /^Revenue/, name);
+});
+
+test('the opening marks a figure that is our reading', () => {
+  const filings = raw.filings.filter((f) => f.id !== 'S1204'); // 2022-23 gone, so 2023-24 sits beside the gap
+  assert.match(JSON.stringify(tell({ ...raw, filings }).latest), /our reading/);
 });

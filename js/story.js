@@ -24,39 +24,14 @@ export function buildStory(cleaned, { company, note, filings, skipped }) {
   };
 }
 
-/* The opening: headline, summary and latest figures */
+/* The opening: a short story, and the latest figures */
 
 function buildOpening({ accounts, missingAccounts }) {
   if (!accounts.length) {
     return { headline: 'These filings contain no usable accounts', summary: ['Revenue and profit can’t be shown, but the other events are listed below.'], latest: null };
   }
-  const first = accounts[0];
   const last = accounts[accounts.length - 1];
-  const amount = (account) => money(account.revenue);
-
-  let headline = `Revenue was ${amount(last)} in ${yearName(last.year)}`;
-  if (first !== last) {
-    const verb = last.revenue > first.revenue ? 'grew' : last.revenue < first.revenue ? 'fell' : 'stayed level';
-    headline = verb === 'stayed level'
-      ? `Revenue was ${amount(last)} in both ${yearName(first.year)} and ${yearName(last.year)}`
-      : `Revenue ${verb} from ${amount(first)} to ${amount(last)} in ${count(last.year - first.year, 'year')}`;
-  }
-
-  const summary = [];
-  const doubtful = unique([first, last]).filter((a) => a.scaleWarning).map((a) => a.year);
-  if (doubtful.length) summary.push(`Treat this with care: ${yearRanges(doubtful)} revenue looks out of line.`);
-  const losses = accounts.filter((a) => a.profit < 0).map((a) => a.year);
-  if (!losses.length) summary.push('It didn’t make a loss in any year with accounts.');
-  else if (losses.length === accounts.length) summary.push('It made a loss in every year with accounts.');
-  else if (losses.length > MANY) summary.push(`It made a loss in ${losses.length} of its ${accounts.length} years with accounts.`);
-  else summary.push(`It made a loss in ${yearRanges(losses)}, but not in any other year with accounts.`);
-
-  const falls = accounts.filter((a, i) => i > 0 && a.revenue < accounts[i - 1].revenue).map((a) => a.year);
-  if (accounts.length > 1 && falls.length) {
-    summary.push(falls.length === 1 ? `In the years with accounts, revenue fell once, in ${yearName(falls[0])}.`
-      : `In the years with accounts, revenue fell ${falls.length > MANY ? `${falls.length} times` : `in ${yearRanges(falls)}`}.`);
-  }
-  if (missingAccounts.length) summary.push(`Accounts for ${yearRanges(missingAccounts)} are not in this file.`);
+  const { headline, summary } = growthSetbackRecovery(accounts, missingAccounts) ?? plainOpening(accounts, missingAccounts);
 
   const previous = accounts[accounts.length - 2];
   return {
@@ -73,6 +48,68 @@ function buildOpening({ accounts, missingAccounts }) {
       warning: last.scaleWarning ? 'This year looks out of line with the year before. Check the original filing.' : '',
     },
   };
+}
+
+// Told only when the figures have this shape: growth, one setback, then revenue
+// above its earlier level with a profit. Any other shape returns null.
+function growthSetbackRecovery(accounts, missingAccounts) {
+  if (accounts.some((a) => a.scaleWarning)) return null;
+  const isSetback = accounts.map((a, i) => i > 0
+    && (a.revenue < accounts[i - 1].revenue || (a.profit < 0 && accounts.slice(0, i).some((b) => b.profit > 0))));
+  const start = isSetback.indexOf(true);
+  const end = isSetback.lastIndexOf(true);
+  const oneSetback = start > 1 && end < accounts.length - 1 && isSetback.slice(start, end + 1).every(Boolean);
+  if (!oneSetback) return null;
+
+  const [first, peak, low, next, last] = [accounts[0], accounts[start - 1], accounts[end], accounts[end + 1], accounts[accounts.length - 1]];
+  if (peak.revenue <= first.revenue || last.revenue <= peak.revenue || last.profit <= 0) return null;
+
+  const at = (account) => `${money(account.revenue)}${readingMark(account)}`;
+  const outcome = (account) => (account.profit === 0 ? 'no profit or loss' : `a ${money(Math.abs(account.profit))} ${result(account.profit)}`);
+  const when = start === end ? yearName(low.year) : `${yearName(accounts[start].year)} to ${yearName(low.year)}`;
+
+  const earlyLoss = first.profit < 0 && peak.profit > 0 ? ', and an early loss gave way to profit' : '';
+  const summary = [`Revenue grew from ${at(first)} in ${yearName(first.year)} to ${at(peak)} in ${yearName(peak.year)}${earlyLoss}.`];
+
+  const change = Math.sign(low.revenue - peak.revenue); // -1 fell, 0 level, 1 rose
+  const verb = start === end ? ['fell to', 'stayed at', 'rose to'][change + 1] : ['had fallen to', 'was', 'had risen to'][change + 1];
+  summary.push(`${start === end ? 'In' : 'By'} ${yearName(low.year)}, revenue ${verb} ${at(low)}, with ${outcome(low)}.`);
+
+  if (missingAccounts.length) summary.push(`Accounts for ${yearRanges(missingAccounts)} are not in this file.`);
+  if (next !== last) {
+    summary.push(`The ${yearName(next.year)} accounts show ${next.revenue > low.revenue ? 'higher ' : ''}revenue of ${at(next)} and ${outcome(next)}.`);
+  }
+  summary.push(`By ${yearName(last.year)}, revenue had reached ${at(last)}, with ${outcome(last)}.`);
+  return { headline: `Growth, a setback in ${when}, then recovery`, summary };
+}
+
+function plainOpening(accounts, missingAccounts) {
+  const first = accounts[0];
+  const last = accounts[accounts.length - 1];
+
+  let headline = `Revenue was ${money(last.revenue)} in ${yearName(last.year)}`;
+  if (first !== last) {
+    headline = last.revenue === first.revenue
+      ? `Revenue was ${money(last.revenue)} in both ${yearName(first.year)} and ${yearName(last.year)}`
+      : `Revenue ${last.revenue > first.revenue ? 'grew' : 'fell'} from ${money(first.revenue)} to ${money(last.revenue)} in ${count(last.year - first.year, 'year')}`;
+  }
+
+  const summary = [];
+  const doubtful = unique([first, last]).filter((a) => a.scaleWarning).map((a) => a.year);
+  if (doubtful.length) summary.push(`Treat this with care: ${yearRanges(doubtful)} revenue looks out of line.`);
+  const losses = accounts.filter((a) => a.profit < 0).map((a) => a.year);
+  if (!losses.length) summary.push('It didn’t make a loss in any year with accounts.');
+  else if (losses.length === accounts.length) summary.push('It made a loss in every year with accounts.');
+  else if (losses.length > MANY) summary.push(`It made a loss in ${losses.length} of its ${accounts.length} years with accounts.`);
+  else summary.push(`It made a loss in ${yearRanges(losses)}, but not in any other year with accounts.`);
+
+  const falls = accounts.filter((a, i) => i > 0 && a.revenue < accounts[i - 1].revenue).map((a) => a.year);
+  if (falls.length) {
+    summary.push(falls.length === 1 ? `In the years with accounts, revenue fell once, in ${yearName(falls[0])}.`
+      : `In the years with accounts, revenue fell ${falls.length > MANY ? `${falls.length} times` : `in ${yearRanges(falls)}`}.`);
+  }
+  if (missingAccounts.length) summary.push(`Accounts for ${yearRanges(missingAccounts)} are not in this file.`);
+  return { headline, summary };
 }
 
 function compareRevenue(account, previous) {

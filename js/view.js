@@ -12,12 +12,15 @@ export function el(tag, attributes = {}, ...children) {
   }
   node.append(...children.flat()
     .filter((child) => child !== '' && child !== null && child !== undefined)
-    .map((child) => (typeof child === 'string' ? keepAmountsWhole(child) : child)));
+    .map((child) => (typeof child === 'string' ? keepTogether(child) : child)));
   return node;
 }
 
-// Stops a line break between "₹45" and "lakh".
-const keepAmountsWhole = (text) => text.replace(/(₹[\d,.]+) (lakh|crore)/g, '$1\u00a0$2');
+// Stops line breaks inside "₹45 lakh" and, in sentences, inside "2016-17".
+const keepTogether = (text) => {
+  const amounts = text.replace(/(₹[\d,.]+) (lakh|crore)/g, '$1\u00a0$2');
+  return text.length > 10 ? amounts.replace(/\b(\d{4})-(\d{2})(?![\d-])/g, '$1\u2060-\u2060$2') : amounts;
+};
 
 export function showStory(story, sourceText) {
   document.title = `${story.company}: a story from its filings`;

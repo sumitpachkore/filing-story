@@ -17,3 +17,4 @@ How the page handles the data in `filings.json`. The source file itself is never
 | 11 | Annual returns that may not have been due | Don't count one as missing if it may not have been due when the data ends. | The file stops on 30 October 2025, and earlier returns were filed in late November. |
 | 12 | Mixed units | Show them as a main issue in "What we found". | Comparing the raw numbers would give a badly wrong story. |
 | 13 | Story wording | Generate it from the data, and never state a cause the filings don't prove. | Filings show what happened and when, not why. |
+| 14 | Opening | Tell it as growth, setback and recovery only when the figures have that shape; otherwise describe them plainly. | The same page must stay truthful for other data. |
