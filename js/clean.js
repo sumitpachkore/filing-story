@@ -1,6 +1,6 @@
 // Step 3: apply general rules to the filings.
 // Each rule may change filings, but must record what it changed and why:
-//   corrections: { id, field, original, used, reason, certainty, kind }
+//   corrections: { type, id, field, original, used, reason, certainty, kind }
 //   findings:    { type, ids, years, ...facts } - story.js puts these into words
 // No rule may mention a particular filing ID.
 import { SETTINGS, LAKHS_PER_UNIT } from './settings.js';
@@ -59,7 +59,7 @@ function fixDates(state, today) {
       if (filing.filed) {
         const couldBeMonthFirst = Number(day) <= 12 && day !== month;
         state.corrections.push({
-          id: filing.id, field: 'filed', original, used: filing.filed, kind: 'correction',
+          type: 'date-format', id: filing.id, field: 'filed', original, used: filing.filed, kind: 'correction',
           reason: 'The date was written day first. Every date now uses the same format.',
           certainty: couldBeMonthFirst ? OUR_READING : CERTAIN,
         });
@@ -83,7 +83,7 @@ function removeDuplicates(state) {
       state.filings.push(copies[0]);
       if (copies.length === 1) continue;
       state.corrections.push({
-        id, field: 'record', original: `${copies.length} copies`, used: '1 copy', kind: 'correction',
+        type: 'duplicate', id, field: 'record', original: `${copies.length} copies`, used: '1 copy', kind: 'correction',
         reason: 'The copies have the same ID and the same content.', certainty: CERTAIN,
       });
       state.findings.push({ type: 'duplicate', ids: [id], years: years(copies[0]), copies: copies.length });
@@ -100,7 +100,7 @@ function convertUnits(state) {
     const result = tidy(value * LAKHS_PER_UNIT[unit]);
     if (unit !== 'lakhs') {
       state.corrections.push({
-        id: filing.id, field, original: `${value} ${unit}`, used: `${result} lakhs`, kind: 'conversion',
+        type: 'mixed-units', id: filing.id, field, original: `${value} ${unit}`, used: `${result} lakhs`, kind: 'conversion',
         reason: 'Converted so that every amount can be compared. The amount itself is unchanged.', certainty: CERTAIN,
       });
     }
@@ -155,7 +155,7 @@ function chooseRevisedAccounts(state) {
       for (const field of ['revenue', 'profit']) {
         if (other[field] === used[field]) continue;
         state.corrections.push({
-          id: other.id, field, original: `${other[field]} lakhs`, used: `${used[field]} lakhs (${used.id})`, kind: 'correction',
+          type: revised.length ? 'revised' : 'several-accounts', id: other.id, field, original: `${other[field]} lakhs`, used: `${used[field]} lakhs (${used.id})`, kind: 'correction',
           reason: revised.length ? `${used.id} is marked “Revised”, so it replaces this version.` : `${used.id} was filed later. Neither is marked “Revised”.`,
           certainty: revised.length ? CERTAIN : OUR_READING,
         });
@@ -193,7 +193,7 @@ function checkScale(state) {
     for (const field of ['revenue', 'profit']) {
       account[field] = tidy(account.raw[field] * LAKHS_PER_UNIT[unit]);
       state.corrections.push({
-        id: account.id, field, kind: 'correction', certainty: OUR_READING,
+        type: 'unit-reading', id: account.id, field, kind: 'correction', certainty: OUR_READING,
         original: `${account.raw[field]} ${account.unit}`, used: `${account.raw[field]} ${unit} (${account[field]} lakhs)`,
         reason: `As filed, revenue is at least ${outlierTimes} times away from both nearest years with accounts. Read as ${unit}, it is close to both.`,
       });

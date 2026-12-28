@@ -1,3 +1,4 @@
 # The company's own task text; not ours to publish
 brief.md
 node_modules/
+.claude/

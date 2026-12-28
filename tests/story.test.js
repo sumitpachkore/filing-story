@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { check } from '../js/check.js';
+import { clean } from '../js/clean.js';
+import { buildStory } from '../js/story.js';
+
+const raw = JSON.parse(readFileSync(new URL('../filings.json', import.meta.url), 'utf8'));
+const tell = (data) => {
+  const checked = check(data);
+  return buildStory(clean(checked.records, checked), { ...checked, filings: data.filings });
+};
+const story = tell(raw);
+const year = (name) => story.years.find((y) => y.name === name);
+
+test('the headline and summary come from the figures', () => {
+  assert.equal(story.headline, 'Revenue grew from ₹18.4 lakh to ₹11.25 crore in 8 years');
+  assert.match(story.summary.join(' '), /loss in 2016-17 and 2019-20/);
+  assert.equal(tell({ ...raw, filings: raw.filings.filter((f) => f.id === 'S1014') }).headline, 'Revenue was ₹18.4 lakh in 2016-17');
+});
+
+test('events sit in the April-March year of their filing date', () => {
+  const has = (name, text) => assert.ok(year(name).events.some((e) => e.text.includes(text)), `${name}: ${text}`);
+  has('2016-17', 'incorporated');
+  has('2018-19', '15,000 shares');
+  has('2019-20', 'was registered');
+  has('2019-20', 'recorded as repaid');
+  has('2020-21', 'Arvind Rao left');
+  has('2020-21', 'Farah Khan joined');
+});
+
+test('the year without accounts shows a gap and no figures', () => {
+  assert.equal(year('2020-21').figures, null);
+  assert.equal(year('2020-21').title, 'Accounts not in this file');
+  assert.equal(story.chart.find((p) => p.name === '2020-21').missing, true);
+});
+
+test('a reading of ours is labelled in the year, the chart and the findings', () => {
+  assert.equal(year('2023-24').notes[0].tag, 'Our reading');
+  assert.match(year('2023-24').notes[0].text, /8\.91 lakhs/);
+  assert.equal(story.chart.find((p) => p.name === '2023-24').reading, true);
+  assert.equal(story.issues.find((i) => i.type === 'unit-reading').corrections[0].original, '8.91 lakhs');
+});
+
+test('mixed units are one of the first two issues', () => {
+  assert.ok(story.issues.slice(0, 2).some((i) => i.type === 'mixed-units'));
+});
+
+test('absent filings are "not in this file", never "never filed" or a breach', () => {
+  const words = JSON.stringify(story);
+  assert.doesNotMatch(words, /never filed|breach|illegal|penalt/i);
+});
+
+test('the story never claims a cause', () => {
+  const told = JSON.stringify([story.headline, story.summary, story.latest, story.years]);
+  assert.doesNotMatch(told, /because|due to|led to|caused|thanks to|as a result|driven by|helped/i);
+});
+
+test('every filing is listed as supplied, including the duplicate', () => {
+  assert.equal(story.filings.length, 19);
+  assert.ok(story.filings.some((f) => f.filed === '29/10/2019'));
+});
+
+test('a file with events but no accounts still tells a story', () => {
+  const small = tell({ filings: [{ id: 'A', form: 'Director left', filed: '2020-05-01' }, { id: 'B', form: 'New form', filed: '2021-05-01' }] });
+  assert.equal(small.latest, null);
+  assert.deepEqual(small.chart, []);
+  assert.equal(small.years.length, 2);
+});
