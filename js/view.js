@@ -74,8 +74,8 @@ function setDownload(text) {
 function opening({ headline, summary, latest, issues }) {
   return [
     el('div', { class: 'opening' },
+      el('h1', {}, headline),
       el('div', {},
-        el('h1', {}, headline),
         el('p', { class: 'summary' }, summary.join(' ')),
         issues.length ? el('p', { class: 'data-note' },
           `We found ${issues.length} ${issues.length === 1 ? 'issue' : 'issues'} in this data. `, el('a', { href: '#found' }, 'See what we did')) : ''),

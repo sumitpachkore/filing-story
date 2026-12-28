@@ -6,6 +6,8 @@ const SVG = 'http://www.w3.org/2000/svg';
 const SLOT_MIN = 31;   // narrowest year column (nine fit on a 320px phone); more than fit will scroll
 const SLOT_ONE_LINE = 44; // below this, a year name goes on two lines: 2016 / -17
 const BAR_MAX = 30;
+const PLOT = 170;      // height of the bars from highest to lowest
+const PLOT_PAIR = 200; // the same, when the charts sit side by side
 const TOP = 22;        // room for a number above the tallest bar
 const YEAR_LABEL = 26; // room for year names on one line
 const LINE = 14;
@@ -26,8 +28,8 @@ export function drawCharts(container, points) {
 
   const units = { revenue: revenueUnit(points.filter((p) => !p.missing).map((p) => p.revenue)), profit: 'lakh' };
   const charts = [
-    { key: 'revenue', title: 'Revenue', plot: 170, unit: units.revenue },
-    { key: 'profit', title: 'Profit or loss', plot: 170, unit: units.profit },
+    { key: 'revenue', title: 'Revenue', unit: units.revenue },
+    { key: 'profit', title: 'Profit or loss', unit: units.profit },
   ].map((chart) => {
     const figure = html('figure', 'chart');
     const caption = html('figcaption', '', `${chart.title}, in ₹ ${chart.unit}`);
@@ -43,12 +45,18 @@ export function drawCharts(container, points) {
   container.append(pair, legend(points), table(points, units));
 
   let started = false;
-  const draw = () => charts.forEach((chart) => {
+  const draw = () => {
+    // Side by side, both charts share one layout, so their zero lines and years line up.
+    const sideBySide = charts[0].figure.offsetTop === charts[1].figure.offsetTop;
+    const shared = sideBySide ? layout(points, ['revenue', 'profit'], PLOT_PAIR) : null;
+    charts.forEach((chart) => drawOne(chart, shared ?? layout(points, [chart.key], PLOT)));
+  };
+  const drawOne = (chart, room) => {
     const width = chart.scroller.clientWidth;
     if (!width) return;
     const from = chart.scroller.scrollLeft;
     const scrolls = points.length * SLOT_MIN > width;
-    chart.scroller.replaceChildren(columns(points, chart, width));
+    chart.scroller.replaceChildren(columns(points, chart, width, room));
     chart.scroller.scrollLeft = started ? from : chart.scroller.scrollWidth; // open at the latest years
     chart.hint.textContent = scrolls ? `. Scroll sideways for all ${points.length} years.` : '';
     // A chart that scrolls must also be reachable by keyboard.
@@ -59,25 +67,37 @@ export function drawCharts(container, points) {
     } else {
       for (const name of ['tabindex', 'role', 'aria-label']) chart.scroller.removeAttribute(name);
     }
-  });
+  };
   draw();
   started = true;
   watcher = new ResizeObserver(draw);
   watcher.observe(container);
 }
 
-function columns(points, { key, title, plot, unit }, available) {
+// How much height goes above and below the zero line, for one chart or for both together.
+function layout(points, keys, plot) {
+  const shares = keys.map((key) => {
+    const values = points.filter((p) => !p.missing).map((p) => p[key]);
+    const low = Math.min(0, ...values);
+    return low < 0 ? low / (low - Math.max(0, ...values)) : 0;
+  });
+  // With two charts, keep at least half the height above zero, so revenue stays readable.
+  const share = keys.length > 1 ? Math.min(0.5, Math.max(...shares)) : shares[0];
+  return { above: plot * (1 - share), below: plot * share };
+}
+
+function columns(points, { key, title, unit }, available, { above, below }) {
   const { label, full } = CHART_UNITS[unit];
   const slot = Math.max(SLOT_MIN, available / points.length);
   const bar = Math.min(BAR_MAX, slot * 0.62);
   const values = points.filter((p) => !p.missing).map((p) => p[key]);
   const high = Math.max(0, ...values);
   const low = Math.min(0, ...values);
-  const scale = plot / (high - low || 1);
-  const bottomRoom = low < 0 ? 18 : 0; // a loss has its number below the bar
-  const zero = TOP + high * scale;
+  const scale = Math.min(high > 0 ? above / high : Infinity, low < 0 ? below / -low : Infinity, 1e6);
+  const bottomRoom = below > 0 ? 18 : 0; // a loss has its number below the bar
+  const zero = TOP + above;
   const twoLines = slot < SLOT_ONE_LINE;
-  const height = TOP + plot + bottomRoom + YEAR_LABEL + (twoLines ? LINE : 0);
+  const height = TOP + above + below + bottomRoom + YEAR_LABEL + (twoLines ? LINE : 0);
   const width = slot * points.length;
 
   const root = svg('svg', { width, height, viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': `${title} by year, in ₹ ${unit}. The same figures are in the table below.` });

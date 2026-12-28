@@ -55,4 +55,4 @@ No rule mentions a filing ID. Every correction keeps the original value, the val
 
 ## Difficult input
 
-The "Try other data" section opens an empty file, a broken file, a file with some bad records and a 75-year history. A file you open yourself stays in your browser.
+"Test this page with another file", at the bottom of the page, opens an empty file, a broken file, a file with some bad records and a 75-year history. A file you open yourself stays in your browser.

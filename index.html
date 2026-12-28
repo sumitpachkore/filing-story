@@ -49,27 +49,27 @@
       </section>
     </div>
 
-    <div class="wrap ending">
-      <section id="filings-section" aria-labelledby="filings-title" hidden>
-        <h2 id="filings-title">All filings</h2>
-        <p class="lead">These are the original records, before we changed anything.</p>
-        <p><a class="button" id="download">Download the filings (JSON)</a></p>
-        <details>
-          <summary id="filings-summary"></summary>
-          <div id="filings"></div>
-        </details>
-      </section>
-
-      <section class="try" aria-labelledby="try-title">
-        <h2 id="try-title">Try other data</h2>
-        <p class="lead">See how this page copes with difficult files, or open one of your own. Your file stays in your browser.</p>
-        <ul class="samples" id="samples"></ul>
-        <p>
-          <input class="visually-hidden" type="file" id="file" accept=".json,application/json">
-          <label class="button quiet" for="file">Open a JSON file</label>
-        </p>
-      </section>
-    </div>
+    <section class="wrap" id="filings-section" aria-labelledby="filings-title" hidden>
+      <h2 id="filings-title">All filings</h2>
+      <p class="lead">These are the original records, before we changed anything.</p>
+      <p><a class="button" id="download">Download the filings (JSON)</a></p>
+      <details>
+        <summary id="filings-summary"></summary>
+        <div id="filings"></div>
+      </details>
+    </section>
   </main>
+
+  <footer class="wrap">
+    <details class="test-tool">
+      <summary>Test this page with another file</summary>
+      <p>Open a sample, or a file of your own. Your file stays in your browser.</p>
+      <ul class="samples" id="samples"></ul>
+      <p>
+        <input class="visually-hidden" type="file" id="file" accept=".json,application/json">
+        <label class="button quiet" for="file">Open a JSON file</label>
+      </p>
+    </details>
+  </footer>
 </body>
 </html>
