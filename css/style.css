@@ -1,0 +1,175 @@
+/* The look borrows from packaging drawings: a solid shape is what was filed,
+   stripes are our reading, and a dashed outline is something not in the file. */
+:root {
+  --ink: #14282d;
+  --ink-soft: #4c6167;
+  --board: #0e3b43;       /* deep green-blue: opening band and buttons */
+  --board-soft: #b9d3d3;  /* quiet text on the band */
+  --paper: #ffffff;
+  --tint: #eaf2f1;
+  --line: #c9d8d8;
+  --gain: #008a7d;
+  --loss: #c8452b;
+  --mark: #ffd15c;        /* highlights anything we are less sure of */
+
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --space: clamp(3rem, 7vw, 5rem);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 1.0625rem/1.55 Archivo, "Segoe UI", system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3, p, ul, dl, dd, figure { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1, h2, h3 { line-height: 1.15; text-wrap: balance; }
+h2 { font-size: clamp(1.5rem, 3.4vw, 2.125rem); font-weight: 700; font-stretch: 112%; letter-spacing: -.01em; }
+h3 { font-size: 1.25rem; font-weight: 650; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--gain); outline-offset: 3px; border-radius: 2px; }
+[tabindex="-1"]:focus { outline: none; }
+[hidden] { display: none !important; }
+
+.wrap { max-width: 70rem; margin-inline: auto; padding-inline: var(--gutter); }
+main section { padding-block: var(--space); }
+main section.wrap + section.wrap, .try { border-top: 1px solid var(--line); }
+#story > .tinted + section { border-top: 0; }
+.tinted { background: var(--tint); }
+.lead { max-width: 62ch; margin-top: .75rem; color: var(--ink-soft); }
+.source { color: var(--ink-soft); font-size: .875rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 2; padding: .6rem 1rem; background: var(--mark); color: var(--ink); }
+.skip:focus { top: 1rem; }
+
+/* Opening */
+.hero { background: var(--board); color: #fff; padding-block: 1.25rem clamp(2.5rem, 6vw, 4.5rem); }
+.hero :focus-visible { outline-color: var(--mark); }
+.masthead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 2rem; }
+.company { font-weight: 650; max-width: 60ch; }
+.made-up { color: var(--board-soft); font-size: .9375rem; }
+.viewing { margin-top: 1rem; padding: .6rem .9rem; background: var(--mark); color: var(--ink); }
+#opening { padding-top: clamp(2.5rem, 7vw, 5rem); }
+.opening { display: grid; gap: 2.5rem clamp(2rem, 6vw, 5rem); }
+h1 { font-size: clamp(2.1rem, 6vw, 3.75rem); font-weight: 700; font-stretch: 108%; line-height: 1.04; letter-spacing: -.02em; max-width: 17ch; }
+.summary { margin-top: 1.25rem; font-size: 1.1875rem; max-width: 52ch; }
+.data-note { margin-top: 1.5rem; padding-left: .9rem; border-left: 4px solid var(--mark); }
+.latest { align-self: end; }
+.latest h2 { font-size: 1rem; font-weight: 600; font-stretch: 100%; letter-spacing: 0; color: var(--board-soft); }
+.latest dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1.25rem 2rem; margin-top: 1rem; }
+.latest .figure { font-size: clamp(1.4rem, 5vw, 1.875rem); font-weight: 650; line-height: 1.2; }
+.latest .note { color: var(--board-soft); font-size: .9375rem; }
+
+/* Charts */
+#charts { margin-top: 1.75rem; }
+.chart-pair { display: grid; gap: 2.5rem 3rem; }
+.chart { min-width: 0; }
+figcaption { font-weight: 650; margin-bottom: .5rem; }
+.unit { font-weight: 400; color: var(--ink-soft); }
+.scroller { overflow-x: auto; }
+.scroller svg { display: block; }
+.scroller text { font-size: 12px; text-anchor: middle; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.scroller .value { font-weight: 600; }
+.scroller .year-label, .scroller .gap-text { fill: var(--ink-soft); }
+.fill-gain { fill: var(--gain); }
+.fill-loss { fill: var(--loss); }
+.reading-gain { stroke: var(--gain); stroke-width: 1.5; }
+.reading-loss { stroke: var(--loss); stroke-width: 1.5; }
+.gap-box { fill: none; stroke: var(--ink-soft); stroke-dasharray: 4 3; }
+.baseline { stroke: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin-top: 1.25rem; font-size: .9375rem; }
+.legend li { display: flex; align-items: center; gap: .5rem; }
+.key { width: .9rem; height: .9rem; }
+.key-gain { background: var(--gain); }
+.key-loss { background: var(--loss); }
+.key-reading { border: 1.5px solid var(--gain); background: repeating-linear-gradient(135deg, var(--gain) 0 2px, transparent 2px 4.5px); }
+.key-gap { border: 1px dashed var(--ink-soft); }
+.chart-table { margin-top: 1rem; }
+.chart-table table { margin-top: .75rem; width: 100%; max-width: 36rem; }
+.chart-table :is(td, th):not(:first-child) { text-align: right; }
+
+/* Year by year */
+#years { margin-top: 2.5rem; }
+.year { display: grid; gap: .35rem 2rem; padding: 0 0 2.5rem 1.5rem; border-left: 3px solid var(--gain); position: relative; }
+.year::before { content: ""; position: absolute; left: -9px; top: .5rem; width: 15px; height: 15px; background: var(--gain); border: 3px solid var(--paper); box-sizing: content-box; margin: -3px 0 0 -3px; }
+.year.gap { border-left: 3px dashed var(--ink-soft); }
+.year.gap::before { background: var(--paper); outline: 1.5px dashed var(--ink-soft); outline-offset: -4px; }
+#years > div > .year:last-child { padding-bottom: 0; }
+.year-name { font-size: 1.375rem; font-weight: 700; font-stretch: 112%; line-height: 1.2; }
+.year-body > * + * { margin-top: .85rem; }
+.year-body { max-width: 44rem; }
+.figures { display: grid; grid-template-columns: minmax(0, 14rem) minmax(7rem, 1fr); gap: .75rem 1.25rem; }
+dt { font-size: .9375rem; color: var(--ink-soft); }
+.latest dt { color: var(--board-soft); }
+.figures dd { font-size: 1.25rem; font-weight: 650; line-height: 1.3; }
+.figures .note { font-size: .9375rem; font-weight: 400; color: var(--ink-soft); }
+.loss dt { color: var(--loss); font-weight: 600; }
+.events li + li { margin-top: .75rem; }
+.events .source { white-space: normal; }
+.flag { font-size: .9375rem; padding: .1rem 0 .1rem .75rem; border-left: 4px solid var(--mark); }
+.flag strong, .did strong { font-weight: 650; }
+.events .flag { margin-top: .4rem; }
+
+/* What we found */
+#issues { margin-top: 2rem; }
+.issue { display: grid; gap: .6rem 2rem; padding-block: 1.75rem; border-top: 1px solid var(--line); }
+.issue p { max-width: 66ch; }
+.issue h3 + p, .did { margin-top: .5rem; }
+.status { justify-self: start; align-self: start; padding: .15rem .6rem; font-size: .9375rem; font-weight: 600; background: var(--paper); border: 1.5px solid var(--board); }
+.status.our-reading, .status.not-settled, .status.check-this { background: var(--mark); }
+.status.gap { border-style: dashed; background: none; }
+.status.worth-knowing { border-color: var(--line); }
+details { margin-top: .75rem; }
+summary { cursor: pointer; font-weight: 600; padding-block: .5rem; width: fit-content; }
+.changes li { display: grid; gap: .1rem 1.5rem; padding: .8rem 0; border-top: 1px solid var(--line); font-size: .9375rem; }
+.changes .change-id { font-weight: 600; }
+.changes b { font-weight: 600; }
+
+/* All filings */
+.button { display: inline-flex; align-items: center; min-height: 2.875rem; padding: .5rem 1.2rem; border: 2px solid var(--board); background: var(--board); color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.button:hover { background: #17545f; border-color: #17545f; }
+.button.quiet { background: none; color: var(--board); }
+.button.quiet:hover { background: var(--tint); }
+input:focus-visible + .button, .button:has(+ input:focus-visible) { outline: 3px solid var(--gain); outline-offset: 3px; }
+#download { margin: 1.25rem 0 1.75rem; }
+.more { margin-top: 1.5rem; }
+table { border-collapse: collapse; width: 100%; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: .65rem 1.25rem .65rem 0; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; }
+.details { display: flex; flex-wrap: wrap; gap: .1rem 1.25rem; }
+tr.skipped td:first-child { border-left: 4px solid var(--mark); padding-left: .6rem; }
+
+.samples { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; margin-block: 1rem; }
+.samples a { display: inline-block; padding-block: .6rem; font-weight: 600; }
+.samples a[aria-current] { text-decoration: none; border-bottom: 4px solid var(--mark); }
+
+@media (min-width: 48rem) {
+  .opening { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+  .latest dl { grid-template-columns: 1fr; }
+  .chart-pair { grid-template-columns: 1fr 1fr; }
+  .year { grid-template-columns: 7rem minmax(0, 1fr); padding-left: 2rem; }
+  .year-name { grid-row: 1; }
+  .issue { grid-template-columns: 8.5rem minmax(0, 1fr); }
+  .changes li { grid-template-columns: 9rem 1fr 1fr; }
+  .changes .source { grid-column: 2 / -1; }
+  #filings td:nth-child(-n+4) { white-space: nowrap; }
+  #filings td:first-child { white-space: normal; max-width: 12rem; }
+}
+
+/* On a phone each filing becomes a small block instead of a table row. */
+@media (max-width: 47.99rem) {
+  #filings :is(table, tbody, tr, td) { display: block; }
+  #filings thead { display: none; }
+  #filings tr { padding-block: .9rem; border-bottom: 1px solid var(--line); }
+  #filings td { display: grid; grid-template-columns: 5rem minmax(0, 1fr); padding: .1rem 0; border: 0; }
+  #filings td::before { content: attr(data-label); color: var(--ink-soft); }
+  #filings td:first-child { font-weight: 650; }
+  #filings tr.skipped td:first-child { border: 0; padding-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (forced-colors: active) { .fill-gain, .fill-loss { fill: CanvasText; } .key { forced-color-adjust: none; } }
