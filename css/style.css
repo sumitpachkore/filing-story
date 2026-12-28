@@ -22,6 +22,7 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--paper); color: var(--ink);
   font: 400 1.0625rem/1.55 Archivo, "Segoe UI", system-ui, sans-serif;
+  overflow-wrap: break-word; /* for browsers without "anywhere" */
   overflow-wrap: anywhere;
 }
 h1, h2, h3, p, ul, dl, dd, figure { margin: 0; padding: 0; }
@@ -90,7 +91,7 @@ figcaption { font-weight: 650; margin-bottom: .5rem; }
 .key-gap { border: 1px dashed var(--ink-soft); }
 .chart-table { margin-top: 1rem; }
 .chart-table table { margin-top: .75rem; width: 100%; max-width: 36rem; }
-.chart-table :is(td, th):not(:first-child) { text-align: right; }
+.chart-table td:not(:first-child), .chart-table th:not(:first-child) { text-align: right; }
 
 /* Year by year */
 #years { margin-top: 2.5rem; }
@@ -134,7 +135,7 @@ summary { cursor: pointer; font-weight: 600; padding-block: .5rem; width: fit-co
 .button:hover { background: #17545f; border-color: #17545f; }
 .button.quiet { background: none; color: var(--board); }
 .button.quiet:hover { background: var(--tint); }
-input:focus-visible + .button, .button:has(+ input:focus-visible) { outline: 3px solid var(--gain); outline-offset: 3px; }
+input:focus-visible + .button { outline: 3px solid var(--gain); outline-offset: 3px; }
 #download { margin: 1.25rem 0 1.75rem; }
 .more { margin-top: 1.5rem; }
 table { border-collapse: collapse; width: 100%; font-size: .9375rem; font-variant-numeric: tabular-nums; }
@@ -164,7 +165,7 @@ tr.skipped td:first-child { border-left: 4px solid var(--mark); padding-left: .6
 
 /* On a phone each filing becomes a small block instead of a table row. */
 @media (max-width: 47.99rem) {
-  #filings :is(table, tbody, tr, td) { display: block; }
+  #filings table, #filings tbody, #filings tr, #filings td { display: block; }
   #filings thead { display: none; }
   #filings tr { padding-block: .9rem; border-bottom: 1px solid var(--line); }
   #filings td { display: grid; grid-template-columns: 5rem minmax(0, 1fr); padding: .1rem 0; border: 0; }

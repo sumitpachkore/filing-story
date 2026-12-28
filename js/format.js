@@ -1,4 +1,5 @@
 import { SETTINGS } from './settings.js';
+import { last } from './helpers.js';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
   'August', 'September', 'October', 'November', 'December'];
@@ -32,7 +33,7 @@ export const yearOfDate = (iso) => {
 
 export const list = (items) => (items.length < 2
   ? items.join('')
-  : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
+  : `${items.slice(0, -1).join(', ')} and ${last(items)}`);
 
 export const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -40,11 +41,11 @@ export const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}
 export const yearRanges = (starts) => {
   const runs = [];
   for (const year of [...starts].sort((a, b) => a - b)) {
-    const run = runs.at(-1);
-    if (run && run.at(-1) === year - 1) run.push(year);
+    const run = last(runs);
+    if (run && last(run) === year - 1) run.push(year);
     else runs.push([year]);
   }
   return list(runs.map((run) => (run.length < 3
     ? list(run.map(yearName))
-    : `${yearName(run[0])} to ${yearName(run.at(-1))}`)));
+    : `${yearName(run[0])} to ${yearName(last(run))}`)));
 };

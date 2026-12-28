@@ -28,7 +28,7 @@ npm test
 | 4. Build the story | `js/story.js` | Turns the clean data into headlines, years and explanations |
 | 5. Display | `js/view.js`, `js/chart.js` | Puts the story on the page and draws the charts |
 
-`js/main.js` runs the steps in order. Only step 5 touches the page.
+`js/main.js` runs the steps in order. `js/format.js` and `js/helpers.js` hold small shared functions. Only step 5 touches the page.
 
 ## The cleaning rules
 

@@ -22,7 +22,7 @@ function tell(loaded) {
 
 async function start() {
   const wanted = new URLSearchParams(location.search).get('sample');
-  const sample = Object.hasOwn(SAMPLES, wanted ?? '') ? SAMPLES[wanted] : null;
+  const sample = Object.keys(SAMPLES).includes(wanted) ? SAMPLES[wanted] : null;
   showSamples(sample ? wanted : null);
   showSource(sample?.label);
   tell(await loadUrl(sample?.file ?? 'filings.json'));

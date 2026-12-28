@@ -94,7 +94,7 @@ function yearCard({ name, title, figures, notes, events, shareholders, returnMis
 
 function issueCard({ status, title, found, did, corrections }) {
   return el('article', { class: 'issue' },
-    el('p', { class: `status ${status.toLowerCase().replaceAll(' ', '-')}` }, status),
+    el('p', { class: `status ${status.toLowerCase().replace(/ /g, '-')}` }, status),
     el('div', {},
       el('h3', {}, title),
       el('p', {}, found),

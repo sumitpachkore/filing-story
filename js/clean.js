@@ -6,6 +6,7 @@
 import { SETTINGS, LAKHS_PER_UNIT } from './settings.js';
 import { yearStart } from './check.js';
 import { yearOfDate } from './format.js';
+import { groupBy, last, sorted } from './helpers.js';
 
 const MONEY_FIELDS = ['capital_inr', 'raised_inr', 'amount_inr'];
 const CERTAIN = 'certain';
@@ -75,10 +76,10 @@ function removeDuplicates(state) {
   const content = (filing) => JSON.stringify(
     Object.entries({ ...filing.raw, filed: filing.filed ?? filing.raw.filed }).sort(([a], [b]) => (a < b ? -1 : 1)),
   );
-  const groups = Map.groupBy(state.filings, (filing) => filing.id);
+  const groups = groupBy(state.filings, (filing) => filing.id);
   state.filings = [];
   for (const [id, group] of groups) {
-    const versions = Map.groupBy(group, content);
+    const versions = groupBy(group, content);
     for (const copies of versions.values()) {
       state.filings.push(copies[0]);
       if (copies.length === 1) continue;
@@ -144,12 +145,12 @@ function readUnit(value) {
 
 // Rule 4: one set of accounts per year. "Revised" wins, then the latest filed.
 function chooseRevisedAccounts(state) {
-  const byYear = Map.groupBy(state.accounts, (a) => a.year);
+  const byYear = groupBy(state.accounts, (a) => a.year);
   state.accounts = [...byYear.values()].map((versions) => {
     if (versions.length === 1) return versions[0];
-    const inOrder = versions.toSorted((a, b) => (a.filed ?? '').localeCompare(b.filed ?? ''));
+    const inOrder = sorted(versions, (a, b) => (a.filed ?? '').localeCompare(b.filed ?? ''));
     const revised = inOrder.filter((a) => /\brevised\b/i.test(a.raw.note ?? ''));
-    const used = (revised.length ? revised : inOrder).at(-1);
+    const used = last(revised.length ? revised : inOrder);
     const others = inOrder.filter((a) => a !== used);
     for (const other of others) {
       for (const field of ['revenue', 'profit']) {
@@ -234,7 +235,7 @@ function checkLoanOrder(state) {
 function findMissingFilings(state) {
   const dates = state.filings.map((f) => f.filed).filter(Boolean).sort();
   const yearly = state.filings.filter((f) => f.form === 'Accounts' || f.form === 'Annual return');
-  state.dataEnd = dates.at(-1) ?? null;
+  state.dataEnd = last(dates) ?? null;
   state.missingAccounts = [];
   state.missingReturns = [];
   state.returnsNotYetDue = [];

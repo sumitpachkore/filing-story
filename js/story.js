@@ -2,6 +2,7 @@
 // Say what the filings show and when. Never say why: filings don't prove causes.
 import { SETTINGS } from './settings.js';
 import * as format from './format.js';
+import { sorted } from './helpers.js';
 
 const { lakhs, yearName, yearOfDate, yearRanges, list, count } = format;
 const day = format.date;
@@ -30,7 +31,7 @@ function buildOpening({ accounts, missingAccounts }) {
     return { headline: 'These filings contain no usable accounts', summary: ['Revenue and profit can’t be shown, but the other events are listed below.'], latest: null };
   }
   const first = accounts[0];
-  const last = accounts.at(-1);
+  const last = accounts[accounts.length - 1];
   const amount = (account) => format.headline(account.revenue);
 
   let headline = `Revenue was ${amount(last)} in ${yearName(last.year)}`;
@@ -57,7 +58,7 @@ function buildOpening({ accounts, missingAccounts }) {
   }
   if (missingAccounts.length) summary.push(`Accounts for ${yearRanges(missingAccounts)} are not in this file.`);
 
-  const previous = accounts.at(-2);
+  const previous = accounts[accounts.length - 2];
   return {
     headline, summary,
     latest: {
@@ -193,7 +194,7 @@ function shareholderText(annualReturn, returns) {
 function buildChart({ accounts, unreadableYears }) {
   if (!accounts.length) return [];
   const points = [];
-  for (let year = accounts[0].year; year <= accounts.at(-1).year; year += 1) {
+  for (let year = accounts[0].year; year <= accounts[accounts.length - 1].year; year += 1) {
     const account = accounts.find((a) => a.year === year);
     points.push(account
       ? { name: yearName(year), revenue: account.revenue, profit: account.profit, reading: isReading(account), warned: Boolean(account.scaleWarning) }
@@ -294,8 +295,7 @@ const WORDS = {
 const ORDER = Object.keys(WORDS); // the most important kinds come first
 
 function buildIssues({ findings, corrections }, skipped) {
-  const issues = findings
-    .toSorted((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type))
+  const issues = sorted(findings, (a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type))
     .map((finding) => ({
       ...WORDS[finding.type](finding),
       type: finding.type,
