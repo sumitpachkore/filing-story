@@ -32,7 +32,7 @@ export function showStory(story, sourceText) {
   drawCharts($('charts'), story.chart);
   $('years').replaceChildren(...showInParts(story.years, SETTINGS.yearsShown, 'years', yearCard));
   $('found-lead').textContent = story.issues.length
-    ? 'The filings have some problems. Here is each one, and what we did about it.'
+    ? 'Each problem, and what we did about it. Open one for the details.'
     : 'We checked these filings and found no problems.';
   $('issues').replaceChildren(...showInParts(story.issues, SETTINGS.issuesShown, 'issues', issueCard));
   $('filings-summary').textContent = `${story.filings.length} original records`;
@@ -66,13 +66,6 @@ function setDownload(text) {
   $('download').download = 'filings.json';
 }
 
-// The timeline hides routine filing IDs and dates until asked. Warnings always show.
-$('sources').addEventListener('click', () => {
-  const compact = $('years').classList.toggle('compact');
-  $('sources').textContent = `${compact ? 'Show' : 'Hide'} filing IDs and dates`;
-  $('sources').setAttribute('aria-expanded', String(!compact));
-});
-
 /* Sections */
 
 function opening({ headline, summary, latest, issues }) {
@@ -91,37 +84,36 @@ function opening({ headline, summary, latest, issues }) {
   ];
 }
 
-function yearCard({ name, title, figures, notes, events, shareholders, returnMissing }) {
-  return el('article', { class: figures ? 'year' : 'year gap' },
-    el('p', { class: 'year-name' }, name),
-    el('div', { class: 'year-body' },
-      el('h3', {}, title),
+// One line per year. The figures and events open on tap.
+function yearCard({ name, title, tag, figures, notes, events, shareholders }) {
+  return el('details', { class: figures ? 'year' : 'year gap' },
+    el('summary', {},
+      el('span', { class: 'year-name' }, name),
+      el('span', { class: 'line' }, el('span', { class: 'title' }, title), tag ? el('span', { class: 'tag' }, tag) : '')),
+    el('div', { class: 'more-detail' },
       figures ? el('dl', { class: 'figures' },
         el('div', {}, el('dt', {}, 'Revenue'), el('dd', {}, figures.revenue), figures.change ? el('dd', { class: 'note' }, figures.change) : ''),
         el('div', { class: figures.profitLabel === 'Loss' && 'loss' }, el('dt', {}, figures.profitLabel), el('dd', {}, figures.profit))) : '',
-      notes.map(({ tag, text }) => el('p', { class: 'flag' }, el('strong', {}, `${tag}:`), ` ${text}`)),
+      notes.map(({ tag: label, text }) => el('p', { class: 'flag' }, el('strong', {}, `${label}:`), ` ${text}`)),
       events.length ? el('ul', { class: 'events' }, events.map((event) => el('li', {},
-        event.text, el('span', { class: event.warning ? 'source' : 'source extra' }, ` ${event.source}`),
-        event.warning ? el('p', { class: 'flag' }, el('strong', {}, 'Not settled:'), ` ${event.warning}`) : ''))) : '',
-      shareholders ? el('p', { class: shareholders.changed ? '' : 'extra' }, shareholders.text) : '',
-      figures ? el('p', { class: 'source extra' }, `Accounts: ${figures.source}.`) : '',
-      returnMissing ? el('p', { class: 'source' }, 'Annual return: not in this file.') : ''));
+        event.text, el('span', { class: 'source' }, ` ${event.source}`)))) : '',
+      shareholders ? el('p', {}, shareholders) : '',
+      figures ? el('p', { class: 'source' }, `Accounts: ${figures.source}.`) : '',
+      !figures && !events.length && !shareholders ? el('p', {}, 'Nothing else in this file for this year.') : ''));
 }
 
-function issueCard({ status, title, found, did, corrections }) {
-  return el('article', { class: 'issue' },
-    el('p', { class: `status ${status.toLowerCase().replace(/ /g, '-')}` }, status),
-    el('div', {},
-      el('h3', {}, title),
+// Two lines per problem: what it is and what we did. The rest opens on tap.
+function issueCard({ title, short, found, did, corrections }) {
+  return el('details', { class: 'issue' },
+    el('summary', {}, el('span', { class: 'line' }, el('span', { class: 'title' }, title), el('span', { class: 'short' }, short))),
+    el('div', { class: 'more-detail' },
       el('p', {}, found),
-      el('p', { class: 'did' }, el('strong', {}, 'What we did:'), ` ${did}`),
-      corrections.length ? el('details', {},
-        el('summary', {}, ['', 'See the change', 'See both changes'][corrections.length] ?? `See all ${corrections.length} changes`),
-        el('ul', { class: 'changes' }, corrections.map((c) => el('li', {},
-          el('span', { class: 'change-id' }, `${c.id} ${FIELDS[c.field] ?? c.field}`),
-          el('span', {}, 'Original: ', el('b', {}, c.original)),
-          el('span', {}, 'Used: ', el('b', {}, c.used)),
-          el('span', { class: 'source' }, `${c.reason} ${c.certainty === 'certain' ? 'Certain.' : 'This is our reading.'}`))))) : ''));
+      el('p', {}, el('strong', {}, 'What we did:'), ` ${did}`),
+      corrections.length ? el('ul', { class: 'changes' }, corrections.map((c) => el('li', {},
+        el('span', { class: 'change-id' }, `${c.id} ${FIELDS[c.field] ?? c.field}`),
+        el('span', {}, 'Original: ', el('b', {}, c.original)),
+        el('span', {}, 'Used: ', el('b', {}, c.used)),
+        el('span', { class: 'source' }, `${c.reason} ${c.certainty === 'certain' ? 'Certain.' : 'This is our reading.'}`)))) : ''));
 }
 const FIELDS = { filed: 'date', record: 'record', capital_inr: 'capital', raised_inr: 'amount raised', amount_inr: 'loan amount' };
 

@@ -124,7 +124,7 @@ function compareRevenue(account, previous) {
 /* Year by year */
 
 function buildYears(cleaned) {
-  const { accounts, filings, findings, unreadableYears, missingReturns } = cleaned;
+  const { accounts, filings, findings, unreadableYears } = cleaned;
   const events = filings.filter((f) => f.form !== 'Accounts' && f.form !== 'Annual return' && f.filed);
   const returns = filings.filter((f) => f.form === 'Annual return').sort((a, b) => a.year - b.year);
   const known = [...accounts, ...returns].map((f) => f.year)
@@ -142,18 +142,22 @@ function buildYears(cleaned) {
     const title = yearTitle({ account, previous, accounts, year, unreadableYears, cleaned });
     // "Revenue grew 55%" already says it, unless the comparison itself needs explaining.
     const saidInTitle = title.includes('%') && previous.year === year - 1 && !isReading(previous);
+    const notes = account ? accountNotes(account, incorporated) : [];
+    // The loan warning itself is given once, under "What we found".
+    const loanDoubt = findings.some((f) => f.type === 'loan-order' && inYear.some((event) => f.ids.includes(event.id)));
+    if (loanDoubt) notes.push({ tag: 'Loan dates', text: 'See “What we found in the data”.' });
     years.push({
       name: yearName(year),
       title,
+      tag: notes.length > 1 ? `${notes.length} warnings` : notes[0]?.tag ?? '',
       figures: account ? {
         revenue: money(account.revenue), profit: money(Math.abs(account.profit)), profitLabel: account.profit < 0 ? 'Loss' : 'Profit',
         change: saidInTitle ? '' : compareRevenue(account, previous),
         source: `${account.id}${account.filed ? `, filed ${day(account.filed)}` : ''}`,
       } : null,
-      notes: account ? accountNotes(account, incorporated) : [],
-      events: inYear.map((f) => ({ text: eventText(f), source: `${f.id}, filed ${day(f.filed)}`, warning: loanWarning(f, findings) })),
-      shareholders: annualReturn ? shareholderText(annualReturn, returns) : null,
-      returnMissing: missingReturns.includes(year),
+      notes,
+      events: inYear.map((f) => ({ text: eventText(f), source: `${f.id}, filed ${day(f.filed)}` })),
+      shareholders: annualReturn ? shareholderText(annualReturn, returns) : '',
     });
   }
   return years;
@@ -165,17 +169,17 @@ function yearTitle({ account, previous, accounts, year, unreadableYears, cleaned
     return cleaned.missingAccounts.includes(year) ? 'Accounts not in this file' : 'No accounts for this year yet';
   }
   const loss = account.profit < 0;
-  if (!previous) return `The first accounts show a ${result(account.profit)}`;
+  if (!previous) return `First accounts: a ${result(account.profit)}`;
   const direction = account.revenue < previous.revenue ? 'fell' : account.revenue > previous.revenue ? 'grew' : 'was level';
-  if (loss) return `Revenue ${direction}, with a loss for the year`;
+  if (loss) return `Revenue ${direction}, with a loss`;
   if (previous.profit < 0) {
     const earlierProfit = accounts.some((a) => a.year < account.year && a.profit > 0);
-    return earlierProfit ? `In profit, after a loss in ${yearName(previous.year)}` : 'The first profit in these accounts';
+    return earlierProfit ? 'Back in profit' : 'First profit';
   }
   const passed = [10000, 1000, 100].find((mark) => previous.revenue < mark && account.revenue >= mark);
   if (passed) return `Revenue passed ₹${(passed / 100).toLocaleString('en-IN')} crore`;
   if (direction === 'was level' || previous.revenue <= 0) return `Revenue ${direction}`;
-  return `Revenue ${direction} ${share(account.revenue / previous.revenue - 1)}%${isReading(account) ? ', on our reading' : ''}`;
+  return `Revenue ${direction} ${share(account.revenue / previous.revenue - 1)}%`;
 }
 
 function accountNotes(account, incorporated) {
@@ -189,7 +193,7 @@ function accountNotes(account, incorporated) {
   }
   if (account.late) notes.push({ tag: 'Filed late', text: 'These accounts were filed after 31 December, later than is usual.' });
   if (incorporated && yearOfDate(incorporated) === account.year) {
-    notes.push({ tag: 'Part of a year', text: `The company was incorporated on or before ${day(incorporated)}, so its first year may be shorter than the others.` });
+    notes.push({ tag: 'Part year', text: `The company was incorporated on or before ${day(incorporated)}, so its first year may be shorter than the others.` });
   }
   return notes;
 }
@@ -211,23 +215,15 @@ function eventText({ form, raw, amount }) {
   }
 }
 
-function loanWarning(filing, findings) {
-  const order = findings.find((f) => f.type === 'loan-order' && f.ids.includes(filing.id));
-  if (!order) return '';
-  return filing.id === order.repaid.id
-    ? `This is dated before the only matching loan was registered, on ${day(order.loan.filed)}.`
-    : `A matching repayment is dated earlier, on ${day(order.repaid.filed)}. This file doesn’t settle whether this loan was repaid.`;
-}
-
 function shareholderText(annualReturn, returns) {
   const now = annualReturn.raw.shareholders;
-  if (!Number.isFinite(now)) return null;
+  if (!Number.isFinite(now)) return '';
   const previous = returns[returns.indexOf(annualReturn) - 1];
   const before = previous?.raw.shareholders;
   const change = Number.isFinite(before) && before !== now
-    ? `, ${now > before ? 'up' : 'down'} from ${before} in ${yearName(previous.year)}${previous.year < annualReturn.year - 1 ? '. The annual returns in between are not in this file' : ''}`
+    ? `, ${now > before ? 'up' : 'down'} from ${before} in ${yearName(previous.year)}`
     : '';
-  return { text: `${count(now, 'shareholder')}${change}.`, changed: change !== '' };
+  return `${count(now, 'shareholder')}${change}.`;
 }
 
 /* The chart */
@@ -246,88 +242,103 @@ function buildChart({ accounts, unreadableYears }) {
 
 /* What we found: each finding becomes a title, the evidence and what we did */
 
+// title and short are the two lines always on show, so keep them to about 40 characters.
+// found and did are the full explanation, with filing IDs, shown when opened.
 const WORDS = {
   'unit-reading': (f) => ({
-    status: 'Our reading',
-    title: `${yearName(f.years[0])} accounts seem to use the wrong unit`,
-    found: `Revenue is filed as ${f.account.raw.revenue} ${f.account.unit}, at least ${SETTINGS.outlierTimes} times away from both ${list(f.compared.map(yearName))}.`,
+    title: `${yearName(f.years[0])} accounts: unit looks wrong`,
+    short: `Read as ${f.account.readAs}, not ${f.account.unit}. Our reading.`,
+    found: `${f.ids[0]} gives revenue as ${f.account.raw.revenue} ${f.account.unit}, at least ${SETTINGS.outlierTimes} times away from both ${list(f.compared.map(yearName))}.`,
     did: `We read the figures as ${f.account.readAs}, which puts revenue at ${money(f.account.revenue)}. The filings don’t prove this, so it is labelled wherever it appears.`,
   }),
   'mixed-units': (f) => ({
-    status: 'Converted',
-    title: `The accounts mix ${list(f.groups.map((g) => g.unit))}`,
+    title: `Accounts mix ${list(f.groups.map((g) => g.unit))}`,
+    short: 'Converted before we compared them.',
     found: `${f.groups.map((g) => `${g.unit[0].toUpperCase()}${g.unit.slice(1)}: ${list(g.ids)}`).join('. ')}. Compared as written, the numbers would tell the wrong story.`,
-    did: `We converted every amount to lakhs.${f.rupeeIds.length ? ` Amounts in ${list(f.rupeeIds)} have no stated scale, so we read them as whole rupees.` : ''}`,
+    did: `We converted every amount to the same unit before comparing them.${f.rupeeIds.length ? ` Amounts in ${list(f.rupeeIds)} have no stated scale, so we read them as whole rupees.` : ''}`,
   }),
   'missing-accounts': (f) => ({
-    status: 'Gap',
-    title: `Accounts for ${yearRanges(f.years)} are not in this file`,
+    title: `${yearRanges(f.years)} accounts are not in this file`,
+    short: 'Left as a gap, with no estimate.',
     found: 'The file doesn’t show whether they were filed.',
     did: 'We left a gap and did not estimate any figures.',
   }),
   'loan-order': (f) => ({
-    status: 'Not settled',
-    title: 'A loan is repaid before it is registered',
+    title: 'Loan repaid before it was registered',
+    short: 'Both dates shown as filed. Not settled.',
     found: `${f.repaid.id} records ${money(f.repaid.amount ?? 0)} repaid to ${f.repaid.raw.lender ?? 'the lender'} on ${day(f.repaid.filed)}. The matching loan, ${f.loan.id}, was registered on ${day(f.loan.filed)}.`,
     did: 'We show both dates as filed. One date may be wrong, or these may be two different loans. This file doesn’t settle whether the registered loan was repaid.',
   }),
   'loan-unmatched': (f) => ({
-    status: 'Not settled', title: 'A loan repayment has no matching loan',
+    title: 'A loan repayment has no matching loan',
+    short: 'Shown as filed.',
     found: `${f.repaid.id} records a repayment, but no loan with the same lender and amount is in this file.`,
     did: 'We show the repayment as filed.',
   }),
   revised: (f) => ({
-    status: 'Corrected', title: `${yearName(f.years[0])} accounts were filed more than once`,
+    title: `${yearName(f.years[0])} accounts were later revised`,
+    short: 'We use the revised version.',
     found: `${f.used.id} is marked “Revised”. Revenue is ${money(f.used.revenue)}, first filed as ${money(f.first.revenue)}. The ${result(f.used.profit)} is ${money(Math.abs(f.used.profit))}, first filed as a ${money(Math.abs(f.first.profit))} ${result(f.first.profit)}.`,
-    did: 'We use the revised accounts and mention the first version in that year.',
+    did: `We use the revised accounts and mention the first version, ${f.first.id}, in that year.`,
   }),
   'several-accounts': (f) => ({
-    status: 'Our reading', title: `${yearName(f.years[0])} has more than one set of accounts`,
+    title: `${yearName(f.years[0])} has more than one set of accounts`,
+    short: 'We use the last one filed. Our reading.',
     found: `${list(f.ids)} cover the same year, and none is marked “Revised”.`,
     did: `We use ${f.used.id}, the last one filed.`,
   }),
   'scale-edge': (f) => ({
-    status: 'Check this', title: `${yearName(f.years[0])} revenue looks out of line`,
-    found: `Revenue of ${money(f.account.revenue)} is far from ${yearName(f.compared[0])}, the only neighbouring year with accounts.`,
+    title: `${yearName(f.years[0])} revenue looks out of line`,
+    short: 'Left as filed. Check this year.',
+    found: `${f.ids[0]} gives revenue of ${money(f.account.revenue)}, far from ${yearName(f.compared[0])}, the only neighbouring year with accounts.`,
     did: 'We left it as filed. One neighbouring year isn’t enough evidence to change it.',
   }),
   'scale-unexplained': (f) => ({
-    status: 'Check this', title: `${yearName(f.years[0])} revenue looks out of line`,
-    found: `Revenue of ${money(f.account.revenue)} is far from both ${list(f.compared.map(yearName))}.`,
+    title: `${yearName(f.years[0])} revenue looks out of line`,
+    short: 'Left as filed. Check this year.',
+    found: `${f.ids[0]} gives revenue of ${money(f.account.revenue)}, far from both ${list(f.compared.map(yearName))}.`,
     did: 'We left it as filed, because reading it in another unit doesn’t clearly explain it.',
   }),
   'unknown-unit': (f) => ({
-    status: 'Not used', title: `${yearName(f.years[0])} accounts use a unit we don’t know`,
+    title: `${yearName(f.years[0])} accounts use an unknown unit`,
+    short: 'These figures are not used.',
     found: `${f.ids[0]} gives its unit as “${f.unit ?? 'nothing'}”. We can read rupees, lakhs and crores.`,
     did: 'We left these figures out.',
   }),
   duplicate: (f) => ({
-    status: 'Corrected', title: `${f.ids[0]} appears ${f.copies === 2 ? 'twice' : `${f.copies} times`}`,
-    found: 'The copies have the same ID and the same content.', did: 'We counted it once.',
+    title: `One filing appears ${f.copies === 2 ? 'twice' : `${f.copies} times`}`,
+    short: 'Counted once.',
+    found: `The copies of ${f.ids[0]} have the same ID and the same content.`,
+    did: 'We counted it once.',
   }),
   'id-conflict': (f) => ({
-    status: 'Check this', title: `${f.ids[0]} is used for different filings`,
-    found: `${f.versions} filings share this ID but have different content.`, did: 'We kept them all.',
+    title: `${f.versions} different filings share one ID`,
+    short: 'All of them are kept.',
+    found: `${f.ids[0]} is used for ${f.versions} filings with different content.`,
+    did: 'We kept them all.',
   }),
   'missing-returns': (f) => ({
-    status: 'Gap',
     title: `${count(f.years.length, 'annual return')} ${f.years.length === 1 ? 'is' : 'are'} not in this file`,
+    short: 'Listed here. They may have been filed.',
     found: `The gaps are ${yearRanges(f.years)}. The file doesn’t show whether they were filed.`,
-    did: `We marked them in each year.${f.notYetDue.length ? ` ${yearRanges(f.notYetDue)} is not counted, because it may not have been due when the file ends.` : ''}`,
+    did: `We list the years here.${f.notYetDue.length ? ` ${yearRanges(f.notYetDue)} is not counted, because it may not have been due when the file ends.` : ''}`,
   }),
   'late-accounts': (f) => ({
-    status: 'Worth knowing', title: `${yearName(f.years[0])} accounts were filed later than usual`,
+    title: `${yearName(f.years[0])} accounts were filed late`,
+    short: 'Noted only. The file gives no deadline.',
     found: `${f.ids[0]} was filed on ${day(f.filed)}. Accounts are usually filed by the end of October.`,
     did: 'We mention it, but the file doesn’t show which deadline applied.',
   }),
   'date-format': (f) => ({
-    status: f.unsure ? 'Our reading' : 'Corrected', title: `${f.ids[0]} has a date in a different format`,
-    found: `Its date is written ${f.original}. The standard format in these files is year, month, day.`,
+    title: 'One date is written differently',
+    short: `Read as ${day(f.used)}.${f.unsure ? ' Our reading.' : ''}`,
+    found: `The date on ${f.ids[0]} is written ${f.original}. The standard format in these files is year, month, day.`,
     did: `We read it as ${day(f.used)}.`,
   }),
   'bad-date': (f) => ({
-    status: 'Check this', title: `${f.ids[0]} has no usable filing date`,
-    found: f.original ? `Its date is written “${f.original}”.` : 'Its date is missing.',
+    title: 'One filing has no usable date',
+    short: f.years.length ? `Still used in ${yearName(f.years[0])}.` : 'Left out of the timeline.',
+    found: f.original ? `The date on ${f.ids[0]} is written “${f.original}”.` : `${f.ids[0]} has no date.`,
     did: f.years.length
       ? `It states its financial year, ${yearName(f.years[0])}, so we still use it there.`
       : 'We can’t place it in a year. It is still in the list of filings.',
@@ -345,7 +356,7 @@ function buildIssues({ findings, corrections }, skipped) {
     }));
   if (skipped.length) {
     issues.unshift({
-      type: 'skipped', status: 'Not used', ids: [], corrections: [],
+      type: 'skipped', short: 'Left out of the story.', ids: [], corrections: [],
       title: `${count(skipped.length, 'record')} could not be used`,
       found: skipped.slice(0, 5).map((s) => `Record ${s.position}: ${s.reason}`).join(' ') + (skipped.length > 5 ? ` And ${skipped.length - 5} more.` : ''),
       did: 'We left them out of the story. They are marked in the list of filings.',

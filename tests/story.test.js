@@ -88,14 +88,26 @@ test('a very long history is counted, not listed, in the opening', () => {
   assert.match(tell(sample('very-long')).summary[0], /loss in 8 of its 75 years/);
 });
 
-test('every timeline warning is always shown, never folded away', () => {
-  const view = readFileSync(new URL('../js/view.js', import.meta.url), 'utf8');
-  const flags = view.match(/class: '[^']*flag[^']*'/g);
-  assert.equal(flags.length, 2);
-  assert.ok(flags.every((f) => !f.includes('extra')));
-  const tags = story.years.flatMap((y) => y.notes.map((n) => n.tag));
-  assert.deepEqual(tags, ['Part of a year', 'Filed late', 'Revised', 'Our reading']);
-  assert.equal(story.years.flatMap((y) => y.events).filter((e) => e.warning).length, 2);
+test('a year with a warning shows a tag before it is opened', () => {
+  const tags = Object.fromEntries(story.years.filter((y) => y.tag).map((y) => [y.name, y.tag]));
+  assert.deepEqual(tags, { '2016-17': 'Part year', '2019-20': '2 warnings', '2021-22': 'Revised', '2023-24': 'Our reading' });
+  assert.deepEqual(year('2019-20').notes.map((n) => n.tag), ['Filed late', 'Loan dates']);
+});
+
+test('all 9 problems have one short line for the problem and one for what we did', () => {
+  assert.equal(story.issues.length, 9);
+  for (const { title, short, found, did } of story.issues) {
+    assert.ok(title.length <= 42 && short.length <= 42, `${title} / ${short}`);
+    assert.doesNotMatch(title + short, /S1\d{3}/, 'filing IDs wait until it is opened');
+    assert.ok(found && did);
+  }
+});
+
+test('the annual return and loan warnings are each given once', () => {
+  assert.doesNotMatch(JSON.stringify(story.years), /annual return/i);
+  const told = JSON.stringify([story.years, story.issues]);
+  assert.equal(told.match(/annual returns? (is|are) not in this file/g).length, 1);
+  assert.equal(told.match(/settle whether/g).length, 1);
 });
 
 test('text uses crores from 1 crore up and lakhs below, and charts stay in lakhs', () => {

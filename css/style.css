@@ -93,46 +93,45 @@ figcaption { font-weight: 650; margin-bottom: .5rem; }
 .chart-table table { margin-top: .75rem; width: 100%; max-width: 36rem; }
 .chart-table td:not(:first-child), .chart-table th:not(:first-child) { text-align: right; }
 
-/* Year by year */
-#years { margin-top: 1.5rem; }
-.year { display: grid; gap: .35rem 2rem; padding: 0 0 2.5rem 1.5rem; border-left: 3px solid var(--gain); position: relative; }
-.year::before { content: ""; position: absolute; left: -9px; top: .5rem; width: 15px; height: 15px; background: var(--gain); border: 3px solid var(--paper); box-sizing: content-box; margin: -3px 0 0 -3px; }
+/* Year by year, and What we found: short rows that open on tap */
+#years, #issues { max-width: 48rem; margin-top: 1.25rem; }
+.year, .issue { margin: 0; }
+.year > summary, .issue > summary { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 2.75rem; padding-block: .5rem; list-style: none; line-height: 1.3; }
+.year > summary::-webkit-details-marker, .issue > summary::-webkit-details-marker { display: none; }
+.year > summary::after, .issue > summary::after { content: ""; flex: none; width: .5rem; height: .5rem; margin: 0 .25rem .2rem 0; border: solid var(--ink-soft); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.year[open] > summary::after, .issue[open] > summary::after { transform: rotate(225deg); margin-bottom: -.2rem; }
+.year > summary:hover .title, .issue > summary:hover .title { text-decoration: underline; text-underline-offset: .2em; }
+.line { flex: 1; min-width: 0; }
+.title { font-weight: 600; }
+.more-detail { padding-block: .25rem 1.25rem; }
+.more-detail > * + * { margin-top: .75rem; }
+.more-detail p { max-width: 66ch; }
+strong { font-weight: 650; }
+
+.year { position: relative; padding-left: 1.1rem; border-left: 3px solid var(--gain); }
+.year::before { content: ""; position: absolute; left: -9px; top: 1.375rem; width: 9px; height: 9px; margin-top: -7px; border: 3px solid var(--paper); box-sizing: content-box; background: var(--gain); }
 .year.gap { border-left: 3px dashed var(--ink-soft); }
 .year.gap::before { background: var(--paper); outline: 1.5px dashed var(--ink-soft); outline-offset: -4px; }
-#years > div > .year:last-child { padding-bottom: 0; }
-#years .events li + li { margin-top: .35rem; }
-.year-name { font-size: 1.375rem; font-weight: 700; font-stretch: 112%; line-height: 1.2; }
-.year-body > * + * { margin-top: .85rem; }
-.year-body { max-width: 44rem; }
+.year-name { flex: none; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.year .line { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .6rem; }
+.tag { padding: 0 .4rem; font-size: .8125rem; font-weight: 600; background: var(--mark); white-space: nowrap; }
 .figures { display: grid; grid-template-columns: minmax(0, 14rem) minmax(7rem, 1fr); gap: .75rem 1.25rem; }
 dt { font-size: .9375rem; color: var(--ink-soft); }
 .latest dt { color: var(--board-soft); }
 .figures dd { font-size: 1.25rem; font-weight: 650; line-height: 1.3; }
 .figures .note { font-size: .9375rem; font-weight: 400; color: var(--ink-soft); }
 .loss dt { color: var(--loss); font-weight: 600; }
-.events li + li { margin-top: .75rem; }
-.events .source { white-space: normal; }
+.events li + li { margin-top: .35rem; }
 .flag { font-size: .9375rem; padding: .1rem 0 .1rem .75rem; border-left: 4px solid var(--mark); }
-.flag strong, .did strong { font-weight: 650; }
-.events .flag { margin-top: .4rem; }
 
-.compact .extra { display: none; }
-.text-button { margin-top: .75rem; padding: .6rem 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
-
-/* What we found */
-#issues { margin-top: 2rem; }
-.issue { display: grid; gap: .6rem 2rem; padding-block: 1.75rem; border-top: 1px solid var(--line); }
-.issue p { max-width: 66ch; }
-.issue h3 + p, .did { margin-top: .5rem; }
-.status { justify-self: start; align-self: start; padding: .15rem .6rem; font-size: .9375rem; font-weight: 600; background: var(--paper); border: 1.5px solid var(--board); }
-.status.our-reading, .status.not-settled, .status.check-this { background: var(--mark); }
-.status.gap { border-style: dashed; background: none; }
-.status.worth-knowing { border-color: var(--line); }
+.issue { border-top: 1px solid var(--line); }
+.issue .title, .issue .short { display: block; }
+.issue .short { color: var(--ink-soft); font-size: .9375rem; }
 details { margin-top: .75rem; }
 summary { cursor: pointer; font-weight: 600; padding-block: .5rem; width: fit-content; }
+.issue .short { font-weight: 400; }
 .changes li { display: grid; gap: .1rem 1.5rem; padding: .8rem 0; border-top: 1px solid var(--line); font-size: .9375rem; }
-.changes .change-id { font-weight: 600; }
-.changes b { font-weight: 600; }
+.changes .change-id, .changes b { font-weight: 600; }
 
 /* All filings */
 .button { display: inline-flex; align-items: center; min-height: 2.875rem; padding: .5rem 1.2rem; border: 2px solid var(--board); background: var(--board); color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
@@ -155,9 +154,7 @@ tr.skipped td:first-child { border-left: 4px solid var(--mark); padding-left: .6
 @media (min-width: 48rem) {
   .opening { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
   .latest dl { grid-template-columns: 1fr; }
-  .year { grid-template-columns: 7rem minmax(0, 1fr); padding-left: 2rem; }
-  .year-name { grid-row: 1; }
-  .issue { grid-template-columns: 8.5rem minmax(0, 1fr); }
+  .year-name { width: 5.5rem; }
   .changes li { grid-template-columns: 9rem 1fr 1fr; }
   .changes .source { grid-column: 2 / -1; }
   #filings td:nth-child(-n+4) { white-space: nowrap; }
@@ -167,13 +164,9 @@ tr.skipped td:first-child { border-left: 4px solid var(--mark); padding-left: .6
 /* Side by side only when nine years fit in each chart without scrolling. */
 @media (min-width: 56rem) { .chart-pair { grid-template-columns: 1fr 1fr; } }
 
-/* Phone: a tighter timeline, and each filing becomes a small block instead of a table row. */
+/* Phone: each filing becomes a small block instead of a table row. */
 @media (max-width: 47.99rem) {
-  .year { padding: 0 0 1.4rem 1.1rem; }
-  .year-name { font-size: 1.1875rem; }
-  .year-body > * + * { margin-top: .5rem; }
-  .year h3 { font-size: 1.125rem; }
-  .year-body, .flag { line-height: 1.4; }
+  .year > summary { font-size: 1rem; gap: .6rem; }
   #filings table, #filings tbody, #filings tr, #filings td { display: block; }
   #filings thead { display: none; }
   #filings tr { padding-block: .9rem; border-bottom: 1px solid var(--line); }
