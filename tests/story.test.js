@@ -84,3 +84,13 @@ test('accounts with a bad date are still used in their stated year', () => {
 test('a very long history is counted, not listed, in the opening', () => {
   assert.match(tell(sample('very-long')).summary[0], /loss in 8 of its 75 years/);
 });
+
+test('every timeline warning is always shown, never folded away', () => {
+  const view = readFileSync(new URL('../js/view.js', import.meta.url), 'utf8');
+  const flags = view.match(/class: '[^']*flag[^']*'/g);
+  assert.equal(flags.length, 2);
+  assert.ok(flags.every((f) => !f.includes('extra')));
+  const tags = story.years.flatMap((y) => y.notes.map((n) => n.tag));
+  assert.deepEqual(tags, ['Part of a year', 'Filed late', 'Revised', 'Our reading']);
+  assert.equal(story.years.flatMap((y) => y.events).filter((e) => e.warning).length, 2);
+});

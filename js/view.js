@@ -27,6 +27,7 @@ export function showStory(story, sourceText) {
     ? 'The filings have some problems. Here is each one, and what we did about it.'
     : 'We checked these filings and found no problems.';
   $('issues').replaceChildren(...showInParts(story.issues, SETTINGS.issuesShown, 'issues', issueCard));
+  $('filings-summary').textContent = `${story.filings.length} original records`;
   $('filings').replaceChildren(...filingsTable(story.filings));
   setDownload(sourceText);
 }
@@ -57,6 +58,13 @@ function setDownload(text) {
   $('download').download = 'filings.json';
 }
 
+// The timeline hides routine filing IDs and dates until asked. Warnings always show.
+$('sources').addEventListener('click', () => {
+  const compact = $('years').classList.toggle('compact');
+  $('sources').textContent = `${compact ? 'Show' : 'Hide'} filing IDs and dates`;
+  $('sources').setAttribute('aria-expanded', String(!compact));
+});
+
 /* Sections */
 
 function opening({ headline, summary, latest, issues }) {
@@ -85,11 +93,11 @@ function yearCard({ name, title, figures, notes, events, shareholders, returnMis
         el('div', { class: figures.profitLabel === 'Loss' && 'loss' }, el('dt', {}, figures.profitLabel), el('dd', {}, figures.profit))) : '',
       notes.map(({ tag, text }) => el('p', { class: 'flag' }, el('strong', {}, `${tag}:`), ` ${text}`)),
       events.length ? el('ul', { class: 'events' }, events.map((event) => el('li', {},
-        event.text, el('span', { class: 'source' }, ` ${event.source}`),
+        event.text, el('span', { class: event.warning ? 'source' : 'source extra' }, ` ${event.source}`),
         event.warning ? el('p', { class: 'flag' }, el('strong', {}, 'Not settled:'), ` ${event.warning}`) : ''))) : '',
-      shareholders ? el('p', {}, shareholders) : '',
-      figures || returnMissing ? el('p', { class: 'source' },
-        [figures ? `Accounts: ${figures.source}.` : '', returnMissing ? 'Annual return: not in this file.' : ''].filter(Boolean).join(' ')) : ''));
+      shareholders ? el('p', { class: shareholders.changed ? '' : 'extra' }, shareholders.text) : '',
+      figures ? el('p', { class: 'source extra' }, `Accounts: ${figures.source}.`) : '',
+      returnMissing ? el('p', { class: 'source' }, 'Annual return: not in this file.') : ''));
 }
 
 function issueCard({ status, title, found, did, corrections }) {

@@ -94,12 +94,13 @@ figcaption { font-weight: 650; margin-bottom: .5rem; }
 .chart-table td:not(:first-child), .chart-table th:not(:first-child) { text-align: right; }
 
 /* Year by year */
-#years { margin-top: 2.5rem; }
+#years { margin-top: 1.5rem; }
 .year { display: grid; gap: .35rem 2rem; padding: 0 0 2.5rem 1.5rem; border-left: 3px solid var(--gain); position: relative; }
 .year::before { content: ""; position: absolute; left: -9px; top: .5rem; width: 15px; height: 15px; background: var(--gain); border: 3px solid var(--paper); box-sizing: content-box; margin: -3px 0 0 -3px; }
 .year.gap { border-left: 3px dashed var(--ink-soft); }
 .year.gap::before { background: var(--paper); outline: 1.5px dashed var(--ink-soft); outline-offset: -4px; }
 #years > div > .year:last-child { padding-bottom: 0; }
+#years .events li + li { margin-top: .35rem; }
 .year-name { font-size: 1.375rem; font-weight: 700; font-stretch: 112%; line-height: 1.2; }
 .year-body > * + * { margin-top: .85rem; }
 .year-body { max-width: 44rem; }
@@ -114,6 +115,9 @@ dt { font-size: .9375rem; color: var(--ink-soft); }
 .flag { font-size: .9375rem; padding: .1rem 0 .1rem .75rem; border-left: 4px solid var(--mark); }
 .flag strong, .did strong { font-weight: 650; }
 .events .flag { margin-top: .4rem; }
+
+.compact .extra { display: none; }
+.text-button { margin-top: .75rem; padding: .6rem 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
 
 /* What we found */
 #issues { margin-top: 2rem; }
@@ -163,8 +167,13 @@ tr.skipped td:first-child { border-left: 4px solid var(--mark); padding-left: .6
 /* Side by side only when nine years fit in each chart without scrolling. */
 @media (min-width: 56rem) { .chart-pair { grid-template-columns: 1fr 1fr; } }
 
-/* On a phone each filing becomes a small block instead of a table row. */
+/* Phone: a tighter timeline, and each filing becomes a small block instead of a table row. */
 @media (max-width: 47.99rem) {
+  .year { padding: 0 0 1.4rem 1.1rem; }
+  .year-name { font-size: 1.1875rem; }
+  .year-body > * + * { margin-top: .5rem; }
+  .year h3 { font-size: 1.125rem; }
+  .year-body, .flag { line-height: 1.4; }
   #filings table, #filings tbody, #filings tr, #filings td { display: block; }
   #filings thead { display: none; }
   #filings tr { padding-block: .9rem; border-bottom: 1px solid var(--line); }

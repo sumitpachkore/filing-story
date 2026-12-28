@@ -101,17 +101,21 @@ function buildYears(cleaned) {
     const account = accounts[index];
     const inYear = events.filter((f) => yearOfDate(f.filed) === year).sort((a, b) => a.filed.localeCompare(b.filed));
     const annualReturn = returns.find((r) => r.year === year);
+    const previous = accounts[index - 1];
+    const title = yearTitle({ account, previous, accounts, year, unreadableYears, cleaned });
+    // "Revenue grew 55%" already says it, unless the comparison itself needs explaining.
+    const saidInTitle = title.includes('%') && previous.year === year - 1 && !isReading(previous);
     years.push({
       name: yearName(year),
-      title: yearTitle({ account, previous: accounts[index - 1], accounts, year, unreadableYears, cleaned }),
+      title,
       figures: account ? {
         revenue: lakhs(account.revenue), profit: lakhs(Math.abs(account.profit)), profitLabel: account.profit < 0 ? 'Loss' : 'Profit',
-        change: compareRevenue(account, accounts[index - 1]),
+        change: saidInTitle ? '' : compareRevenue(account, previous),
         source: `${account.id}${account.filed ? `, filed ${day(account.filed)}` : ''}`,
       } : null,
       notes: account ? accountNotes(account, incorporated) : [],
       events: inYear.map((f) => ({ text: eventText(f), source: `${f.id}, filed ${day(f.filed)}`, warning: loanWarning(f, findings) })),
-      shareholders: annualReturn ? shareholderText(annualReturn, returns) : '',
+      shareholders: annualReturn ? shareholderText(annualReturn, returns) : null,
       returnMissing: missingReturns.includes(year),
     });
   }
@@ -180,13 +184,13 @@ function loanWarning(filing, findings) {
 
 function shareholderText(annualReturn, returns) {
   const now = annualReturn.raw.shareholders;
-  if (!Number.isFinite(now)) return '';
+  if (!Number.isFinite(now)) return null;
   const previous = returns[returns.indexOf(annualReturn) - 1];
   const before = previous?.raw.shareholders;
   const change = Number.isFinite(before) && before !== now
     ? `, ${now > before ? 'up' : 'down'} from ${before} in ${yearName(previous.year)}${previous.year < annualReturn.year - 1 ? '. The annual returns in between are not in this file' : ''}`
     : '';
-  return `${count(now, 'shareholder')}${change}.`;
+  return { text: `${count(now, 'shareholder')}${change}.`, changed: change !== '' };
 }
 
 /* The chart */

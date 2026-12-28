@@ -39,7 +39,8 @@
       <section class="wrap" aria-labelledby="years-title">
         <h2 id="years-title">Year by year</h2>
         <p class="lead">Each year runs from April to March. Accounts sit in the year they describe, and other events in the year they were filed.</p>
-        <div id="years"></div>
+        <button class="text-button" id="sources" type="button" aria-expanded="false" aria-controls="years">Show filing IDs and dates</button>
+        <div id="years" class="compact"></div>
       </section>
 
       <section class="tinted" id="found" aria-labelledby="found-title">
@@ -54,7 +55,10 @@
         <h2 id="filings-title">All filings</h2>
         <p class="lead">These are the original records, before we changed anything.</p>
         <p><a class="button" id="download">Download the filings (JSON)</a></p>
-        <div id="filings"></div>
+        <details>
+          <summary id="filings-summary"></summary>
+          <div id="filings"></div>
+        </details>
       </section>
     </div>
 
