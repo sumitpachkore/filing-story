@@ -8,6 +8,8 @@ const day = format.date;
 const result = (profit) => (profit < 0 ? 'loss' : 'profit');
 const isReading = (account) => account.readAs !== account.unit;
 const readingMark = (account) => (isReading(account) ? ' (our reading)' : '');
+const unique = (items) => [...new Set(items)];
+const MANY = 4; // more years than this are counted, not listed, in the opening
 const share = (value) => Math.round(Math.abs(value) * 100);
 
 export function buildStory(cleaned, { company, note, filings, skipped }) {
@@ -40,14 +42,18 @@ function buildOpening({ accounts, missingAccounts }) {
   }
 
   const summary = [];
+  const doubtful = unique([first, last]).filter((a) => a.scaleWarning).map((a) => a.year);
+  if (doubtful.length) summary.push(`Treat this with care: ${yearRanges(doubtful)} revenue looks out of line.`);
   const losses = accounts.filter((a) => a.profit < 0).map((a) => a.year);
   if (!losses.length) summary.push('It didn’t make a loss in any year with accounts.');
   else if (losses.length === accounts.length) summary.push('It made a loss in every year with accounts.');
+  else if (losses.length > MANY) summary.push(`It made a loss in ${losses.length} of its ${accounts.length} years with accounts.`);
   else summary.push(`It made a loss in ${yearRanges(losses)}, but not in any other year with accounts.`);
 
   const falls = accounts.filter((a, i) => i > 0 && a.revenue < accounts[i - 1].revenue).map((a) => a.year);
   if (accounts.length > 1 && falls.length) {
-    summary.push(falls.length === 1 ? `In the years with accounts, revenue fell once, in ${yearName(falls[0])}.` : `In the years with accounts, revenue fell in ${yearRanges(falls)}.`);
+    summary.push(falls.length === 1 ? `In the years with accounts, revenue fell once, in ${yearName(falls[0])}.`
+      : `In the years with accounts, revenue fell ${falls.length > MANY ? `${falls.length} times` : `in ${yearRanges(falls)}`}.`);
   }
   if (missingAccounts.length) summary.push(`Accounts for ${yearRanges(missingAccounts)} are not in this file.`);
 
@@ -278,9 +284,11 @@ const WORDS = {
     did: `We read it as ${day(f.used)}.`,
   }),
   'bad-date': (f) => ({
-    status: 'Not used', title: `${f.ids[0]} has no usable filing date`,
+    status: 'Check this', title: `${f.ids[0]} has no usable filing date`,
     found: f.original ? `Its date is written “${f.original}”.` : 'Its date is missing.',
-    did: 'We can’t place it by date. It is still in the list of filings.',
+    did: f.years.length
+      ? `It states its financial year, ${yearName(f.years[0])}, so we still use it there.`
+      : 'We can’t place it in a year. It is still in the list of filings.',
   }),
 };
 const ORDER = Object.keys(WORDS); // the most important kinds come first

@@ -66,7 +66,7 @@ function fixDates(state, today) {
         state.findings.push({ type: 'date-format', ids: [filing.id], years: [], original, used: filing.filed, unsure: couldBeMonthFirst });
       }
     }
-    if (!filing.filed) state.findings.push({ type: 'bad-date', ids: [filing.id], years: [], original });
+    if (!filing.filed) state.findings.push({ type: 'bad-date', ids: [filing.id], years: years(filing), original });
   }
 }
 

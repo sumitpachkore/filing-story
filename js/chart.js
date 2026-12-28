@@ -28,22 +28,28 @@ export function drawCharts(container, points) {
   ].map((chart) => {
     const figure = html('figure', 'chart');
     const caption = html('figcaption', '', chart.title);
-    caption.append(html('span', 'unit', ' in ₹ lakh'));
+    const hint = html('span', 'unit');
+    caption.append(html('span', 'unit', ' in ₹ lakh'), hint);
     const scroller = html('div', 'scroller');
     figure.append(caption, scroller);
-    return { ...chart, figure, scroller };
+    return { ...chart, figure, scroller, hint };
   });
 
   const pair = html('div', 'chart-pair');
   pair.append(...charts.map((c) => c.figure));
   container.append(pair, legend(points), table(points));
 
+  let started = false;
   const draw = () => charts.forEach((chart) => {
     const width = chart.scroller.clientWidth;
     if (!width) return;
+    const from = chart.scroller.scrollLeft;
+    const scrolls = points.length * SLOT_MIN > width;
     chart.scroller.replaceChildren(columns(points, chart, width));
+    chart.scroller.scrollLeft = started ? from : chart.scroller.scrollWidth; // open at the latest years
+    chart.hint.textContent = scrolls ? `. Scroll sideways for all ${points.length} years.` : '';
     // A chart that scrolls must also be reachable by keyboard.
-    if (points.length * SLOT_MIN > width) {
+    if (scrolls) {
       chart.scroller.tabIndex = 0;
       chart.scroller.setAttribute('role', 'region');
       chart.scroller.setAttribute('aria-label', `${chart.title} chart, scrolls sideways`);
@@ -51,6 +57,8 @@ export function drawCharts(container, points) {
       for (const name of ['tabindex', 'role', 'aria-label']) chart.scroller.removeAttribute(name);
     }
   });
+  draw();
+  started = true;
   watcher = new ResizeObserver(draw);
   watcher.observe(container);
 }

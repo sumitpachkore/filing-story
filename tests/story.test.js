@@ -67,3 +67,20 @@ test('a file with events but no accounts still tells a story', () => {
   assert.deepEqual(small.chart, []);
   assert.equal(small.years.length, 2);
 });
+
+const sample = (name) => JSON.parse(readFileSync(new URL(`../samples/${name}.json`, import.meta.url), 'utf8'));
+
+test('a headline that rests on a doubtful year says so', () => {
+  assert.match(tell(sample('some-bad-records')).summary[0], /care.*2018-19/);
+  assert.doesNotMatch(story.summary[0], /care/);
+});
+
+test('accounts with a bad date are still used in their stated year', () => {
+  const mixed = tell(sample('some-bad-records'));
+  assert.ok(mixed.years.find((y) => y.name === '2022-23').figures);
+  assert.match(mixed.issues.find((i) => i.type === 'bad-date' && i.ids[0] === 'M5').did, /still use it/);
+});
+
+test('a very long history is counted, not listed, in the opening', () => {
+  assert.match(tell(sample('very-long')).summary[0], /loss in 8 of its 75 years/);
+});

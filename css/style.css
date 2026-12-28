@@ -150,7 +150,6 @@ tr.skipped td:first-child { border-left: 4px solid var(--mark); padding-left: .6
 @media (min-width: 48rem) {
   .opening { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
   .latest dl { grid-template-columns: 1fr; }
-  .chart-pair { grid-template-columns: 1fr 1fr; }
   .year { grid-template-columns: 7rem minmax(0, 1fr); padding-left: 2rem; }
   .year-name { grid-row: 1; }
   .issue { grid-template-columns: 8.5rem minmax(0, 1fr); }
@@ -159,6 +158,9 @@ tr.skipped td:first-child { border-left: 4px solid var(--mark); padding-left: .6
   #filings td:nth-child(-n+4) { white-space: nowrap; }
   #filings td:first-child { white-space: normal; max-width: 12rem; }
 }
+
+/* Side by side only when nine years fit in each chart without scrolling. */
+@media (min-width: 56rem) { .chart-pair { grid-template-columns: 1fr 1fr; } }
 
 /* On a phone each filing becomes a small block instead of a table row. */
 @media (max-width: 47.99rem) {
