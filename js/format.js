@@ -9,13 +9,25 @@ const minus = (value) => (value < 0 ? '−' : '');
 
 export const lakhs = (value) => `${minus(value)}₹${number(value, 2)} lakh`;
 
-// For text: crores from ₹1 crore up, lakhs below. Charts use lakhs() and bare() instead.
+// For text: crores from ₹1 crore up, lakhs below.
 export const money = (value) => (Math.abs(value) >= SETTINGS.croresFromLakhs
   ? `${minus(value)}₹${number(value / 100, 2)} crore`
   : lakhs(value));
 
-// Chart labels: no unit, because the chart title states it.
-export const bare = (value) => `${minus(value)}${number(value, Math.abs(value) < 100 ? 1 : 0)}`;
+// Each chart uses one unit throughout. label() leaves the unit out, because the chart title states it.
+export const CHART_UNITS = {
+  crore: {
+    label: (value) => (value / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+    full: (value) => `₹${CHART_UNITS.crore.label(value)} crore`,
+  },
+  lakh: {
+    label: (value) => `${minus(value)}${number(value, Math.abs(value) < 100 ? 1 : 0)}`,
+    full: lakhs,
+  },
+};
+
+// Revenue is drawn in crores to match the text, unless no year reaches ₹1 crore.
+export const revenueUnit = (revenues) => (Math.max(...revenues) >= SETTINGS.croresFromLakhs ? 'crore' : 'lakh');
 
 export const date = (iso) => {
   const [year, month, day] = iso.split('-').map(Number);

@@ -4,7 +4,7 @@ How the page handles the data in `filings.json`. The source file itself is never
 
 | # | Topic | Decision | Reason |
 |---|---|---|---|
-| 1 | Units | In the text, show amounts of ₹1 crore or more in crores and smaller ones in lakhs. Keep the charts, their table and the list of changes in lakhs. | Business owners say "₹2.15 crore", not "₹214.7 lakh", but figures drawn side by side need one unit. |
+| 1 | Units | In the text, show amounts of ₹1 crore or more in crores and smaller ones in lakhs. Show the revenue chart in crores and the profit chart in lakhs, each with its unit in the title. The list of changes stays in lakhs. | We first drew both charts in lakhs, but then the chart said 1,125 where the text said ₹11.25 crore. Profit stays in lakhs because most years are below ₹1 crore. |
 | 2 | S1239 (2023-24 accounts) | Read as crores, label it as our reading, and show the original value. | 8.91 lakhs would mean a 99% fall and then a 126-fold rise; crores fits the years on either side, but the file doesn't prove it. |
 | 3 | S1081 (2018-19 accounts) | Count once. | Both copies have the same ID and figures; only the date format differs. |
 | 4 | 2021-22 accounts (S1166, S1171) | Use the revised accounts (S1171) and mention the first version (S1166). | S1171 is marked "Revised", and readers should know the figures changed. |

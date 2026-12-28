@@ -34,7 +34,7 @@ npm test
 
 1. Dates written day first are converted to one format.
 2. Filings with the same ID and the same content count once.
-3. All amounts are converted to lakhs.
+3. All amounts are converted to one unit, so they can be compared. The page then shows ₹1 crore or more in crores and smaller amounts in lakhs; the revenue chart is in crores and the profit chart in lakhs.
 4. Revised accounts replace the first version, which is still mentioned.
 5. If a year's revenue is at least 20 times away from both nearest years with accounts, and exactly one other unit brings it close to both, it is read in that unit and labelled "our reading". The first and last years are only warned about.
 6. A loan repaid before it was registered is reported, and neither date is changed.

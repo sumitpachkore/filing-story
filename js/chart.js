@@ -1,6 +1,6 @@
 // Draws the revenue and profit charts as SVG.
 // Solid bar = as filed. Striped bar = our reading. Dashed outline = not in this file.
-import { bare, lakhs } from './format.js';
+import { CHART_UNITS, revenueUnit } from './format.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const SLOT_MIN = 31;   // narrowest year column (nine fit on a 320px phone); more than fit will scroll
@@ -24,14 +24,15 @@ export function drawCharts(container, points) {
   container.replaceChildren();
   if (!points.length) return;
 
+  const units = { revenue: revenueUnit(points.filter((p) => !p.missing).map((p) => p.revenue)), profit: 'lakh' };
   const charts = [
-    { key: 'revenue', title: 'Revenue', plot: 170 },
-    { key: 'profit', title: 'Profit or loss', plot: 170 },
+    { key: 'revenue', title: 'Revenue', plot: 170, unit: units.revenue },
+    { key: 'profit', title: 'Profit or loss', plot: 170, unit: units.profit },
   ].map((chart) => {
     const figure = html('figure', 'chart');
-    const caption = html('figcaption', '', chart.title);
-    const hint = html('span', 'unit');
-    caption.append(html('span', 'unit', ' in ₹ lakh'), hint);
+    const caption = html('figcaption', '', `${chart.title}, in ₹ ${chart.unit}`);
+    const hint = html('span', 'hint');
+    caption.append(hint);
     const scroller = html('div', 'scroller');
     figure.append(caption, scroller);
     return { ...chart, figure, scroller, hint };
@@ -39,7 +40,7 @@ export function drawCharts(container, points) {
 
   const pair = html('div', 'chart-pair');
   pair.append(...charts.map((c) => c.figure));
-  container.append(pair, legend(points), table(points));
+  container.append(pair, legend(points), table(points, units));
 
   let started = false;
   const draw = () => charts.forEach((chart) => {
@@ -65,7 +66,8 @@ export function drawCharts(container, points) {
   watcher.observe(container);
 }
 
-function columns(points, { key, title, plot }, available) {
+function columns(points, { key, title, plot, unit }, available) {
+  const { label, full } = CHART_UNITS[unit];
   const slot = Math.max(SLOT_MIN, available / points.length);
   const bar = Math.min(BAR_MAX, slot * 0.62);
   const values = points.filter((p) => !p.missing).map((p) => p[key]);
@@ -78,7 +80,7 @@ function columns(points, { key, title, plot }, available) {
   const height = TOP + plot + bottomRoom + YEAR_LABEL + (twoLines ? LINE : 0);
   const width = slot * points.length;
 
-  const root = svg('svg', { width, height, viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': `${title} by year. The same figures are in the table below.` });
+  const root = svg('svg', { width, height, viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': `${title} by year, in ₹ ${unit}. The same figures are in the table below.` });
   const stripes = (name) => {
     const pattern = svg('pattern', { id: `${key}-${name}`, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
     pattern.append(svg('rect', { width: 3, height: 6, class: `fill-${name}` }));
@@ -105,13 +107,13 @@ function columns(points, { key, title, plot }, available) {
       const size = Math.max(Math.abs(value) * scale, value === 0 ? 0 : 1.5);
       const kind = value < 0 ? 'loss' : 'gain';
       group.append(
-        svg('title', {}, `${point.name}: ${lakhs(value)}${point.reading ? ' (our reading)' : ''}`),
+        svg('title', {}, `${point.name}: ${full(value)}${point.reading ? ' (our reading)' : ''}`),
         svg('path', {
           d: roundedBar(middle - bar / 2, zero, bar, size, value < 0),
           class: point.reading ? `reading-${kind}` : `fill-${kind}`,
           ...(point.reading && { fill: `url(#${key}-${kind})` }),
         }),
-        svg('text', { x: middle, y: value < 0 ? zero + size + 14 : zero - size - 6, class: 'value' }, bare(value) + (point.warned ? ' ?' : '')),
+        svg('text', { x: middle, y: value < 0 ? zero + size + 14 : zero - size - 6, class: 'value' }, label(value) + (point.warned ? ' ?' : '')),
       );
     }
     const yearLabel = (text, y) => group.append(svg('text', { x: middle, y, class: 'year-label' }, text));
@@ -149,7 +151,7 @@ function legend(points) {
   return list;
 }
 
-function table(points) {
+function table(points, units) {
   const details = html('details', 'chart-table');
   const grid = html('table', '');
   const row = (cells, tag) => {
@@ -166,7 +168,7 @@ function table(points) {
   const body = html('tbody', '');
   body.append(...points.map((p) => (p.missing
     ? row([p.name, p.why, '–'], 'td')
-    : row([p.name + (p.reading ? ' (our reading)' : ''), lakhs(p.revenue), lakhs(p.profit)], 'td'))));
+    : row([p.name + (p.reading ? ' (our reading)' : ''), CHART_UNITS[units.revenue].full(p.revenue), CHART_UNITS[units.profit].full(p.profit)], 'td'))));
   grid.append(head, body);
   details.append(html('summary', '', 'See these figures as a table'), grid);
   return details;

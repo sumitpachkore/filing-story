@@ -94,7 +94,7 @@ function removeDuplicates(state) {
 }
 const years = (filing) => (filing.year === null ? [] : [filing.year]);
 
-// Rule 3: every amount becomes lakhs.
+// Rule 3: every amount is held in lakhs while we compare. How it is shown is decided later.
 function convertUnits(state) {
   const unitsSeen = new Map();
   const convert = (filing, field, value, unit) => {

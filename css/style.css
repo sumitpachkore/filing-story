@@ -70,7 +70,7 @@ h1 { font-size: clamp(2.1rem, 6vw, 3.75rem); font-weight: 700; font-stretch: 108
 .chart-pair { display: grid; gap: 2.5rem 3rem; }
 .chart { min-width: 0; }
 figcaption { font-weight: 650; margin-bottom: .5rem; }
-.unit { font-weight: 400; color: var(--ink-soft); }
+.hint { font-weight: 400; color: var(--ink-soft); }
 .scroller { overflow-x: auto; }
 .scroller svg { display: block; }
 .scroller text { font-size: 12px; text-anchor: middle; fill: var(--ink); font-variant-numeric: tabular-nums; }

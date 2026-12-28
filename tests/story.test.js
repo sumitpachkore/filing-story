@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { check } from '../js/check.js';
 import { clean } from '../js/clean.js';
 import { buildStory } from '../js/story.js';
+import { CHART_UNITS, revenueUnit } from '../js/format.js';
 
 const raw = JSON.parse(readFileSync(new URL('../filings.json', import.meta.url), 'utf8'));
 const tell = (data) => {
@@ -113,12 +114,11 @@ test('the annual return and loan warnings are each given once', () => {
   assert.equal(told.match(/settle whether/g).length, 1);
 });
 
-test('text uses crores from 1 crore up and lakhs below, and charts stay in lakhs', () => {
+test('text uses crores from 1 crore up and lakhs below', () => {
   assert.equal(year('2017-18').figures.revenue, '₹96.4 lakh');
   assert.equal(year('2018-19').figures.revenue, '₹2.15 crore');
   assert.equal(year('2024-25').figures.profit, '₹1.02 crore');
   assert.ok(year('2019-20').events.every((e) => e.text.includes('₹1.2 crore')));
-  assert.equal(story.chart[2].revenue, 214.7);
   const told = JSON.stringify([story.headline, story.summary, story.latest, story.years, story.issues.map((i) => [i.found, i.did])]);
   assert.doesNotMatch(told, /₹[\d,]*\d{3}(\.\d+)? lakh/, 'no text shows 100 lakh or more');
 });
@@ -145,4 +145,18 @@ test('growth, setback and recovery is told only when the figures have that shape
 test('the opening marks a figure that is our reading', () => {
   const filings = raw.filings.filter((f) => f.id !== 'S1204'); // 2022-23 gone, so 2023-24 sits beside the gap
   assert.match(JSON.stringify(tell({ ...raw, filings }).latest), /our reading/);
+});
+
+test('the revenue chart is in crores and matches the text, and profit is in lakhs', () => {
+  const shown = story.chart.filter((p) => !p.missing);
+  assert.equal(revenueUnit(shown.map((p) => p.revenue)), 'crore');
+  assert.deepEqual(shown.map((p) => CHART_UNITS.crore.label(p.revenue)), ['0.18', '0.96', '2.15', '1.98', '4.13', '6.38', '8.91', '11.25']);
+  assert.equal(CHART_UNITS.crore.full(shown[7].revenue), story.latest.figures[0].value);
+  assert.equal(CHART_UNITS.lakh.label(shown[3].profit), '−22.6');
+  assert.equal(revenueUnit([20, 60]), 'lakh', 'a company below 1 crore stays in lakhs');
+});
+
+test('nothing says that every amount is shown in lakhs', () => {
+  const pages = ['index.html', 'README.md', 'DECISIONS.md'].map((f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'));
+  assert.doesNotMatch([JSON.stringify(story.issues), ...pages].join(' '), /(every|all) amounts? (is |are )?(converted |shown )?(to|in) lakhs/i);
 });
