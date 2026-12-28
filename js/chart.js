@@ -3,10 +3,12 @@
 import { bare, lakhs } from './format.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
-const SLOT_MIN = 37;   // narrowest year column; more years than fit will scroll
+const SLOT_MIN = 31;   // narrowest year column (nine fit on a 320px phone); more than fit will scroll
+const SLOT_ONE_LINE = 44; // below this, a year name goes on two lines: 2016 / -17
 const BAR_MAX = 30;
 const TOP = 22;        // room for a number above the tallest bar
-const YEAR_LABEL = 26; // room for year names
+const YEAR_LABEL = 26; // room for year names on one line
+const LINE = 14;
 
 const svg = (tag, attributes = {}, text) => {
   const node = document.createElementNS(SVG, tag);
@@ -72,7 +74,8 @@ function columns(points, { key, title, plot }, available) {
   const scale = plot / (high - low || 1);
   const bottomRoom = low < 0 ? 18 : 0; // a loss has its number below the bar
   const zero = TOP + high * scale;
-  const height = TOP + plot + bottomRoom + YEAR_LABEL;
+  const twoLines = slot < SLOT_ONE_LINE;
+  const height = TOP + plot + bottomRoom + YEAR_LABEL + (twoLines ? LINE : 0);
   const width = slot * points.length;
 
   const root = svg('svg', { width, height, viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': `${title} by year. The same figures are in the table below.` });
@@ -111,7 +114,13 @@ function columns(points, { key, title, plot }, available) {
         svg('text', { x: middle, y: value < 0 ? zero + size + 14 : zero - size - 6, class: 'value' }, bare(value) + (point.warned ? ' ?' : '')),
       );
     }
-    group.append(svg('text', { x: middle, y: height - 6, class: 'year-label' }, slot < 56 ? point.name.slice(2) : point.name));
+    const yearLabel = (text, y) => group.append(svg('text', { x: middle, y, class: 'year-label' }, text));
+    if (twoLines) {
+      yearLabel(point.name.slice(0, 4), height - 6 - LINE);
+      yearLabel(point.name.slice(4), height - 6);
+    } else {
+      yearLabel(slot < 56 ? point.name.slice(2) : point.name, height - 6);
+    }
     root.append(group);
   });
   root.append(svg('line', { x1: 0, x2: width, y1: zero, y2: zero, class: 'baseline' }));
