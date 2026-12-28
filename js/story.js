@@ -127,7 +127,7 @@ function yearTitle({ account, previous, accounts, year, unreadableYears, cleaned
   const passed = [10000, 1000, 100].find((mark) => previous.revenue < mark && account.revenue >= mark);
   if (passed) return `Revenue passed ₹${(passed / 100).toLocaleString('en-IN')} crore`;
   if (direction === 'was level' || previous.revenue <= 0) return `Revenue ${direction}`;
-  return `Revenue ${direction} ${share(account.revenue / previous.revenue - 1)}%`;
+  return `Revenue ${direction} ${share(account.revenue / previous.revenue - 1)}%${isReading(account) ? ', on our reading' : ''}`;
 }
 
 function accountNotes(account, incorporated) {

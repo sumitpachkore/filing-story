@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A company’s story, from its filings</title>
+  <meta name="description" content="One made-up company’s yearly filings, told as a short story, with every data problem explained.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='%230e3b43' d='M0 0h16v16H0z'/><path fill='%23fff' d='M3 9h2v4H3zM7 6h2v7H7zM11 3h2v10h-2z'/></svg>">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the story</a>
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="masthead">
+        <p class="company" id="company"></p>
+        <p class="made-up" id="made-up"></p>
+      </div>
+      <p class="viewing" id="viewing" hidden></p>
+      <div id="opening" tabindex="-1">
+        <p class="loading">Loading the filings…</p>
+        <noscript><p>This page needs JavaScript to read the filings.</p></noscript>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div id="story" hidden>
+      <section class="wrap" id="chart-section" aria-labelledby="chart-title">
+        <h2 id="chart-title">Revenue and profit</h2>
+        <div id="charts"></div>
+      </section>
+
+      <section class="wrap" aria-labelledby="years-title">
+        <h2 id="years-title">Year by year</h2>
+        <p class="lead">Each year runs from April to March. Accounts sit in the year they describe, and other events in the year they were filed.</p>
+        <div id="years"></div>
+      </section>
+
+      <section class="tinted" id="found" aria-labelledby="found-title">
+        <div class="wrap">
+          <h2 id="found-title" tabindex="-1">What we found in the data</h2>
+          <p class="lead" id="found-lead"></p>
+          <div id="issues"></div>
+        </div>
+      </section>
+
+      <section class="wrap" aria-labelledby="filings-title">
+        <h2 id="filings-title">All filings</h2>
+        <p class="lead">These are the original records, before we changed anything.</p>
+        <p><a class="button" id="download">Download the filings (JSON)</a></p>
+        <div id="filings"></div>
+      </section>
+    </div>
+
+    <section class="wrap try" aria-labelledby="try-title">
+      <h2 id="try-title">Try other data</h2>
+      <p class="lead">See how this page copes with difficult files, or open one of your own. Your file stays in your browser.</p>
+      <ul class="samples" id="samples"></ul>
+      <p>
+        <label class="button quiet" for="file">Open a JSON file</label>
+        <input class="visually-hidden" type="file" id="file" accept=".json,application/json">
+      </p>
+    </section>
+  </main>
+</body>
+</html>

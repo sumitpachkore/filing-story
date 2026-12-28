@@ -1,0 +1,1224 @@
+{
+ "note": "This company and every figure are made up.",
+ "company": "The Extraordinarily Long-Established Example Manufacturing, Trading, Packaging, Warehousing and General Export Company of Western India Private Limited",
+ "filings": [
+  {
+   "id": "L0",
+   "form": "Incorporation",
+   "filed": "1950-05-02",
+   "financial_year": null,
+   "capital_inr": 50000,
+   "directors": [
+    "Venkatanarasimharajuvaripeta Lakshminarayana Subrahmanyam Chandrasekharan",
+    "<img src=x onerror=alert(1)>"
+   ]
+  },
+  {
+   "id": "L1",
+   "form": "Accounts",
+   "filed": "1951-10-20",
+   "financial_year": "1950-51",
+   "unit": "lakhs",
+   "revenue": 13.1,
+   "profit": 1.0
+  },
+  {
+   "id": "L2",
+   "form": "Annual return",
+   "filed": "1951-11-22",
+   "financial_year": "1950-51",
+   "shareholders": 2
+  },
+  {
+   "id": "L3",
+   "form": "Accounts",
+   "filed": "1952-10-20",
+   "financial_year": "1951-52",
+   "unit": "lakhs",
+   "revenue": 14.3,
+   "profit": 1.1
+  },
+  {
+   "id": "L4",
+   "form": "Annual return",
+   "filed": "1952-11-22",
+   "financial_year": "1951-52",
+   "shareholders": 2
+  },
+  {
+   "id": "L5",
+   "form": "Accounts",
+   "filed": "1953-10-20",
+   "financial_year": "1952-53",
+   "unit": "lakhs",
+   "revenue": 15.6,
+   "profit": 1.2
+  },
+  {
+   "id": "L6",
+   "form": "Annual return",
+   "filed": "1953-11-22",
+   "financial_year": "1952-53",
+   "shareholders": 2
+  },
+  {
+   "id": "L7",
+   "form": "Accounts",
+   "filed": "1954-10-20",
+   "financial_year": "1953-54",
+   "unit": "lakhs",
+   "revenue": 17.0,
+   "profit": 1.4
+  },
+  {
+   "id": "L8",
+   "form": "Annual return",
+   "filed": "1954-11-22",
+   "financial_year": "1953-54",
+   "shareholders": 2
+  },
+  {
+   "id": "L9",
+   "form": "Accounts",
+   "filed": "1955-10-20",
+   "financial_year": "1954-55",
+   "unit": "lakhs",
+   "revenue": 18.5,
+   "profit": 1.5
+  },
+  {
+   "id": "L10",
+   "form": "Annual return",
+   "filed": "1955-11-22",
+   "financial_year": "1954-55",
+   "shareholders": 2
+  },
+  {
+   "id": "L11",
+   "form": "Accounts",
+   "filed": "1956-10-20",
+   "financial_year": "1955-56",
+   "unit": "lakhs",
+   "revenue": 17.2,
+   "profit": -0.9
+  },
+  {
+   "id": "L12",
+   "form": "Annual return",
+   "filed": "1956-11-22",
+   "financial_year": "1955-56",
+   "shareholders": 2
+  },
+  {
+   "id": "L13",
+   "form": "Accounts",
+   "filed": "1957-10-20",
+   "financial_year": "1956-57",
+   "unit": "lakhs",
+   "revenue": 18.7,
+   "profit": 1.5
+  },
+  {
+   "id": "L14",
+   "form": "Annual return",
+   "filed": "1957-11-22",
+   "financial_year": "1956-57",
+   "shareholders": 2
+  },
+  {
+   "id": "L15",
+   "form": "Accounts",
+   "filed": "1958-10-20",
+   "financial_year": "1957-58",
+   "unit": "lakhs",
+   "revenue": 20.4,
+   "profit": 1.6
+  },
+  {
+   "id": "L16",
+   "form": "Annual return",
+   "filed": "1958-11-22",
+   "financial_year": "1957-58",
+   "shareholders": 2
+  },
+  {
+   "id": "L17",
+   "form": "Accounts",
+   "filed": "1959-10-20",
+   "financial_year": "1958-59",
+   "unit": "lakhs",
+   "revenue": 22.2,
+   "profit": 1.8
+  },
+  {
+   "id": "L18",
+   "form": "Annual return",
+   "filed": "1959-11-22",
+   "financial_year": "1958-59",
+   "shareholders": 2
+  },
+  {
+   "id": "L19",
+   "form": "Accounts",
+   "filed": "1960-10-20",
+   "financial_year": "1959-60",
+   "unit": "lakhs",
+   "revenue": 24.2,
+   "profit": 1.9
+  },
+  {
+   "id": "L20",
+   "form": "Annual return",
+   "filed": "1960-11-22",
+   "financial_year": "1959-60",
+   "shareholders": 2
+  },
+  {
+   "id": "L21",
+   "form": "Accounts",
+   "filed": "1961-10-20",
+   "financial_year": "1960-61",
+   "unit": "lakhs",
+   "revenue": 26.4,
+   "profit": 2.1
+  },
+  {
+   "id": "L22",
+   "form": "Annual return",
+   "filed": "1961-11-22",
+   "financial_year": "1960-61",
+   "shareholders": 3
+  },
+  {
+   "id": "L23",
+   "form": "Accounts",
+   "filed": "1962-10-20",
+   "financial_year": "1961-62",
+   "unit": "lakhs",
+   "revenue": 28.8,
+   "profit": 2.3
+  },
+  {
+   "id": "L24",
+   "form": "Annual return",
+   "filed": "1962-11-22",
+   "financial_year": "1961-62",
+   "shareholders": 3
+  },
+  {
+   "id": "L25",
+   "form": "Accounts",
+   "filed": "1963-10-20",
+   "financial_year": "1962-63",
+   "unit": "lakhs",
+   "revenue": 31.4,
+   "profit": 2.5
+  },
+  {
+   "id": "L26",
+   "form": "Annual return",
+   "filed": "1963-11-22",
+   "financial_year": "1962-63",
+   "shareholders": 3
+  },
+  {
+   "id": "L27",
+   "form": "Accounts",
+   "filed": "1964-10-20",
+   "financial_year": "1963-64",
+   "unit": "lakhs",
+   "revenue": 34.2,
+   "profit": 2.7
+  },
+  {
+   "id": "L28",
+   "form": "Annual return",
+   "filed": "1964-11-22",
+   "financial_year": "1963-64",
+   "shareholders": 3
+  },
+  {
+   "id": "L29",
+   "form": "Accounts",
+   "filed": "1965-10-20",
+   "financial_year": "1964-65",
+   "unit": "lakhs",
+   "revenue": 31.8,
+   "profit": -1.6
+  },
+  {
+   "id": "L30",
+   "form": "Annual return",
+   "filed": "1965-11-22",
+   "financial_year": "1964-65",
+   "shareholders": 3
+  },
+  {
+   "id": "L31",
+   "form": "Accounts",
+   "filed": "1966-10-20",
+   "financial_year": "1965-66",
+   "unit": "lakhs",
+   "revenue": 34.7,
+   "profit": 2.8
+  },
+  {
+   "id": "L32",
+   "form": "Annual return",
+   "filed": "1966-11-22",
+   "financial_year": "1965-66",
+   "shareholders": 3
+  },
+  {
+   "id": "L33",
+   "form": "Accounts",
+   "filed": "1967-10-20",
+   "financial_year": "1966-67",
+   "unit": "lakhs",
+   "revenue": 37.8,
+   "profit": 3.0
+  },
+  {
+   "id": "L34",
+   "form": "Annual return",
+   "filed": "1967-11-22",
+   "financial_year": "1966-67",
+   "shareholders": 3
+  },
+  {
+   "id": "L35",
+   "form": "Accounts",
+   "filed": "1968-10-20",
+   "financial_year": "1967-68",
+   "unit": "lakhs",
+   "revenue": 41.2,
+   "profit": 3.3
+  },
+  {
+   "id": "L36",
+   "form": "Annual return",
+   "filed": "1968-11-22",
+   "financial_year": "1967-68",
+   "shareholders": 3
+  },
+  {
+   "id": "L37",
+   "form": "Accounts",
+   "filed": "1969-10-20",
+   "financial_year": "1968-69",
+   "unit": "lakhs",
+   "revenue": 44.9,
+   "profit": 3.6
+  },
+  {
+   "id": "L38",
+   "form": "Annual return",
+   "filed": "1969-11-22",
+   "financial_year": "1968-69",
+   "shareholders": 3
+  },
+  {
+   "id": "L39",
+   "form": "Accounts",
+   "filed": "1970-10-20",
+   "financial_year": "1969-70",
+   "unit": "lakhs",
+   "revenue": 48.9,
+   "profit": 3.9
+  },
+  {
+   "id": "L40",
+   "form": "Annual return",
+   "filed": "1970-11-22",
+   "financial_year": "1969-70",
+   "shareholders": 3
+  },
+  {
+   "id": "L41",
+   "form": "Accounts",
+   "filed": "1971-10-20",
+   "financial_year": "1970-71",
+   "unit": "lakhs",
+   "revenue": 53.3,
+   "profit": 4.3
+  },
+  {
+   "id": "L42",
+   "form": "Annual return",
+   "filed": "1971-11-22",
+   "financial_year": "1970-71",
+   "shareholders": 4
+  },
+  {
+   "id": "L43",
+   "form": "Accounts",
+   "filed": "1972-10-20",
+   "financial_year": "1971-72",
+   "unit": "lakhs",
+   "revenue": 58.1,
+   "profit": 4.6
+  },
+  {
+   "id": "L44",
+   "form": "Annual return",
+   "filed": "1972-11-22",
+   "financial_year": "1971-72",
+   "shareholders": 4
+  },
+  {
+   "id": "L45",
+   "form": "Accounts",
+   "filed": "1973-10-20",
+   "financial_year": "1972-73",
+   "unit": "lakhs",
+   "revenue": 63.3,
+   "profit": 5.1
+  },
+  {
+   "id": "L46",
+   "form": "Annual return",
+   "filed": "1973-11-22",
+   "financial_year": "1972-73",
+   "shareholders": 4
+  },
+  {
+   "id": "L47",
+   "form": "Accounts",
+   "filed": "1974-10-20",
+   "financial_year": "1973-74",
+   "unit": "lakhs",
+   "revenue": 58.9,
+   "profit": -2.9
+  },
+  {
+   "id": "L48",
+   "form": "Annual return",
+   "filed": "1974-11-22",
+   "financial_year": "1973-74",
+   "shareholders": 4
+  },
+  {
+   "id": "L49",
+   "form": "Accounts",
+   "filed": "1975-10-20",
+   "financial_year": "1974-75",
+   "unit": "lakhs",
+   "revenue": 64.2,
+   "profit": 5.1
+  },
+  {
+   "id": "L50",
+   "form": "Annual return",
+   "filed": "1975-11-22",
+   "financial_year": "1974-75",
+   "shareholders": 4
+  },
+  {
+   "id": "L51",
+   "form": "Accounts",
+   "filed": "1976-10-20",
+   "financial_year": "1975-76",
+   "unit": "lakhs",
+   "revenue": 70.0,
+   "profit": 5.6
+  },
+  {
+   "id": "L52",
+   "form": "Annual return",
+   "filed": "1976-11-22",
+   "financial_year": "1975-76",
+   "shareholders": 4
+  },
+  {
+   "id": "L53",
+   "form": "Accounts",
+   "filed": "1977-10-20",
+   "financial_year": "1976-77",
+   "unit": "lakhs",
+   "revenue": 76.3,
+   "profit": 6.1
+  },
+  {
+   "id": "L54",
+   "form": "Annual return",
+   "filed": "1977-11-22",
+   "financial_year": "1976-77",
+   "shareholders": 4
+  },
+  {
+   "id": "L55",
+   "form": "Accounts",
+   "filed": "1978-10-20",
+   "financial_year": "1977-78",
+   "unit": "lakhs",
+   "revenue": 83.2,
+   "profit": 6.7
+  },
+  {
+   "id": "L56",
+   "form": "Annual return",
+   "filed": "1978-11-22",
+   "financial_year": "1977-78",
+   "shareholders": 4
+  },
+  {
+   "id": "L57",
+   "form": "Accounts",
+   "filed": "1979-10-20",
+   "financial_year": "1978-79",
+   "unit": "lakhs",
+   "revenue": 90.7,
+   "profit": 7.3
+  },
+  {
+   "id": "L58",
+   "form": "Annual return",
+   "filed": "1979-11-22",
+   "financial_year": "1978-79",
+   "shareholders": 4
+  },
+  {
+   "id": "L59",
+   "form": "Accounts",
+   "filed": "1980-10-20",
+   "financial_year": "1979-80",
+   "unit": "lakhs",
+   "revenue": 98.9,
+   "profit": 7.9
+  },
+  {
+   "id": "L60",
+   "form": "Annual return",
+   "filed": "1980-11-22",
+   "financial_year": "1979-80",
+   "shareholders": 4
+  },
+  {
+   "id": "L61",
+   "form": "Accounts",
+   "filed": "1981-10-20",
+   "financial_year": "1980-81",
+   "unit": "lakhs",
+   "revenue": 107.8,
+   "profit": 8.6
+  },
+  {
+   "id": "L62",
+   "form": "Annual return",
+   "filed": "1981-11-22",
+   "financial_year": "1980-81",
+   "shareholders": 5
+  },
+  {
+   "id": "L63",
+   "form": "Accounts",
+   "filed": "1982-10-20",
+   "financial_year": "1981-82",
+   "unit": "lakhs",
+   "revenue": 117.5,
+   "profit": 9.4
+  },
+  {
+   "id": "L64",
+   "form": "Annual return",
+   "filed": "1982-11-22",
+   "financial_year": "1981-82",
+   "shareholders": 5
+  },
+  {
+   "id": "L65",
+   "form": "Accounts",
+   "filed": "1983-10-20",
+   "financial_year": "1982-83",
+   "unit": "lakhs",
+   "revenue": 109.3,
+   "profit": -5.5
+  },
+  {
+   "id": "L66",
+   "form": "Annual return",
+   "filed": "1983-11-22",
+   "financial_year": "1982-83",
+   "shareholders": 5
+  },
+  {
+   "id": "L67",
+   "form": "Accounts",
+   "filed": "1984-10-20",
+   "financial_year": "1983-84",
+   "unit": "lakhs",
+   "revenue": 119.1,
+   "profit": 9.5
+  },
+  {
+   "id": "L68",
+   "form": "Annual return",
+   "filed": "1984-11-22",
+   "financial_year": "1983-84",
+   "shareholders": 5
+  },
+  {
+   "id": "L69",
+   "form": "Accounts",
+   "filed": "1985-10-20",
+   "financial_year": "1984-85",
+   "unit": "lakhs",
+   "revenue": 129.8,
+   "profit": 10.4
+  },
+  {
+   "id": "L70",
+   "form": "Annual return",
+   "filed": "1985-11-22",
+   "financial_year": "1984-85",
+   "shareholders": 5
+  },
+  {
+   "id": "L71",
+   "form": "Accounts",
+   "filed": "1986-10-20",
+   "financial_year": "1985-86",
+   "unit": "lakhs",
+   "revenue": 141.5,
+   "profit": 11.3
+  },
+  {
+   "id": "L72",
+   "form": "Annual return",
+   "filed": "1986-11-22",
+   "financial_year": "1985-86",
+   "shareholders": 5
+  },
+  {
+   "id": "L73",
+   "form": "Accounts",
+   "filed": "1987-10-20",
+   "financial_year": "1986-87",
+   "unit": "lakhs",
+   "revenue": 154.2,
+   "profit": 12.3
+  },
+  {
+   "id": "L74",
+   "form": "Annual return",
+   "filed": "1987-11-22",
+   "financial_year": "1986-87",
+   "shareholders": 5
+  },
+  {
+   "id": "L75",
+   "form": "Accounts",
+   "filed": "1988-10-20",
+   "financial_year": "1987-88",
+   "unit": "lakhs",
+   "revenue": 168.1,
+   "profit": 13.4
+  },
+  {
+   "id": "L76",
+   "form": "Annual return",
+   "filed": "1988-11-22",
+   "financial_year": "1987-88",
+   "shareholders": 5
+  },
+  {
+   "id": "L77",
+   "form": "Accounts",
+   "filed": "1989-10-20",
+   "financial_year": "1988-89",
+   "unit": "lakhs",
+   "revenue": 183.2,
+   "profit": 14.7
+  },
+  {
+   "id": "L78",
+   "form": "Annual return",
+   "filed": "1989-11-22",
+   "financial_year": "1988-89",
+   "shareholders": 5
+  },
+  {
+   "id": "L79",
+   "form": "Accounts",
+   "filed": "1990-10-20",
+   "financial_year": "1989-90",
+   "unit": "lakhs",
+   "revenue": 199.7,
+   "profit": 16.0
+  },
+  {
+   "id": "L80",
+   "form": "Annual return",
+   "filed": "1990-11-22",
+   "financial_year": "1989-90",
+   "shareholders": 5
+  },
+  {
+   "id": "L81",
+   "form": "Accounts",
+   "filed": "1991-10-20",
+   "financial_year": "1990-91",
+   "unit": "lakhs",
+   "revenue": 217.7,
+   "profit": 17.4
+  },
+  {
+   "id": "L82",
+   "form": "Annual return",
+   "filed": "1991-11-22",
+   "financial_year": "1990-91",
+   "shareholders": 6
+  },
+  {
+   "id": "L83",
+   "form": "Accounts",
+   "filed": "1992-10-20",
+   "financial_year": "1991-92",
+   "unit": "lakhs",
+   "revenue": 202.5,
+   "profit": -10.1
+  },
+  {
+   "id": "L84",
+   "form": "Annual return",
+   "filed": "1992-11-22",
+   "financial_year": "1991-92",
+   "shareholders": 6
+  },
+  {
+   "id": "L85",
+   "form": "Accounts",
+   "filed": "1993-10-20",
+   "financial_year": "1992-93",
+   "unit": "lakhs",
+   "revenue": 220.7,
+   "profit": 17.7
+  },
+  {
+   "id": "L86",
+   "form": "Annual return",
+   "filed": "1993-11-22",
+   "financial_year": "1992-93",
+   "shareholders": 6
+  },
+  {
+   "id": "L87",
+   "form": "Accounts",
+   "filed": "1994-10-20",
+   "financial_year": "1993-94",
+   "unit": "lakhs",
+   "revenue": 240.6,
+   "profit": 19.2
+  },
+  {
+   "id": "L88",
+   "form": "Annual return",
+   "filed": "1994-11-22",
+   "financial_year": "1993-94",
+   "shareholders": 6
+  },
+  {
+   "id": "L89",
+   "form": "Accounts",
+   "filed": "1995-10-20",
+   "financial_year": "1994-95",
+   "unit": "lakhs",
+   "revenue": 262.3,
+   "profit": 21.0
+  },
+  {
+   "id": "L90",
+   "form": "Annual return",
+   "filed": "1995-11-22",
+   "financial_year": "1994-95",
+   "shareholders": 6
+  },
+  {
+   "id": "L91",
+   "form": "Accounts",
+   "filed": "1996-10-20",
+   "financial_year": "1995-96",
+   "unit": "lakhs",
+   "revenue": 285.9,
+   "profit": 22.9
+  },
+  {
+   "id": "L92",
+   "form": "Annual return",
+   "filed": "1996-11-22",
+   "financial_year": "1995-96",
+   "shareholders": 6
+  },
+  {
+   "id": "L93",
+   "form": "Accounts",
+   "filed": "1997-10-20",
+   "financial_year": "1996-97",
+   "unit": "lakhs",
+   "revenue": 311.6,
+   "profit": 24.9
+  },
+  {
+   "id": "L94",
+   "form": "Annual return",
+   "filed": "1997-11-22",
+   "financial_year": "1996-97",
+   "shareholders": 6
+  },
+  {
+   "id": "L95",
+   "form": "Accounts",
+   "filed": "1998-10-20",
+   "financial_year": "1997-98",
+   "unit": "lakhs",
+   "revenue": 339.6,
+   "profit": 27.2
+  },
+  {
+   "id": "L96",
+   "form": "Annual return",
+   "filed": "1998-11-22",
+   "financial_year": "1997-98",
+   "shareholders": 6
+  },
+  {
+   "id": "L97",
+   "form": "Accounts",
+   "filed": "1999-10-20",
+   "financial_year": "1998-99",
+   "unit": "lakhs",
+   "revenue": 370.2,
+   "profit": 29.6
+  },
+  {
+   "id": "L98",
+   "form": "Annual return",
+   "filed": "1999-11-22",
+   "financial_year": "1998-99",
+   "shareholders": 6
+  },
+  {
+   "id": "L99",
+   "form": "Accounts",
+   "filed": "2000-10-20",
+   "financial_year": "1999-00",
+   "unit": "lakhs",
+   "revenue": 403.5,
+   "profit": 32.3
+  },
+  {
+   "id": "L100",
+   "form": "Annual return",
+   "filed": "2000-11-22",
+   "financial_year": "1999-00",
+   "shareholders": 6
+  },
+  {
+   "id": "L101",
+   "form": "Accounts",
+   "filed": "2001-10-20",
+   "financial_year": "2000-01",
+   "unit": "lakhs",
+   "revenue": 375.3,
+   "profit": -18.8
+  },
+  {
+   "id": "L102",
+   "form": "Annual return",
+   "filed": "2001-11-22",
+   "financial_year": "2000-01",
+   "shareholders": 7
+  },
+  {
+   "id": "L103",
+   "form": "Accounts",
+   "filed": "2002-10-20",
+   "financial_year": "2001-02",
+   "unit": "lakhs",
+   "revenue": 409.1,
+   "profit": 32.7
+  },
+  {
+   "id": "L104",
+   "form": "Annual return",
+   "filed": "2002-11-22",
+   "financial_year": "2001-02",
+   "shareholders": 7
+  },
+  {
+   "id": "L105",
+   "form": "Accounts",
+   "filed": "2003-10-20",
+   "financial_year": "2002-03",
+   "unit": "lakhs",
+   "revenue": 445.9,
+   "profit": 35.7
+  },
+  {
+   "id": "L106",
+   "form": "Annual return",
+   "filed": "2003-11-22",
+   "financial_year": "2002-03",
+   "shareholders": 7
+  },
+  {
+   "id": "L107",
+   "form": "Accounts",
+   "filed": "2004-10-20",
+   "financial_year": "2003-04",
+   "unit": "lakhs",
+   "revenue": 486.0,
+   "profit": 38.9
+  },
+  {
+   "id": "L108",
+   "form": "Annual return",
+   "filed": "2004-11-22",
+   "financial_year": "2003-04",
+   "shareholders": 7
+  },
+  {
+   "id": "L109",
+   "form": "Accounts",
+   "filed": "2005-10-20",
+   "financial_year": "2004-05",
+   "unit": "lakhs",
+   "revenue": 529.7,
+   "profit": 42.4
+  },
+  {
+   "id": "L110",
+   "form": "Annual return",
+   "filed": "2005-11-22",
+   "financial_year": "2004-05",
+   "shareholders": 7
+  },
+  {
+   "id": "L111",
+   "form": "Accounts",
+   "filed": "2006-10-20",
+   "financial_year": "2005-06",
+   "unit": "lakhs",
+   "revenue": 577.4,
+   "profit": 46.2
+  },
+  {
+   "id": "L112",
+   "form": "Annual return",
+   "filed": "2006-11-22",
+   "financial_year": "2005-06",
+   "shareholders": 7
+  },
+  {
+   "id": "L113",
+   "form": "Accounts",
+   "filed": "2007-10-20",
+   "financial_year": "2006-07",
+   "unit": "lakhs",
+   "revenue": 629.4,
+   "profit": 50.4
+  },
+  {
+   "id": "L114",
+   "form": "Annual return",
+   "filed": "2007-11-22",
+   "financial_year": "2006-07",
+   "shareholders": 7
+  },
+  {
+   "id": "L115",
+   "form": "Accounts",
+   "filed": "2008-10-20",
+   "financial_year": "2007-08",
+   "unit": "lakhs",
+   "revenue": 686.0,
+   "profit": 54.9
+  },
+  {
+   "id": "L116",
+   "form": "Annual return",
+   "filed": "2008-11-22",
+   "financial_year": "2007-08",
+   "shareholders": 7
+  },
+  {
+   "id": "L117",
+   "form": "Accounts",
+   "filed": "2009-10-20",
+   "financial_year": "2008-09",
+   "unit": "lakhs",
+   "revenue": 747.7,
+   "profit": 59.8
+  },
+  {
+   "id": "L118",
+   "form": "Annual return",
+   "filed": "2009-11-22",
+   "financial_year": "2008-09",
+   "shareholders": 7
+  },
+  {
+   "id": "L119",
+   "form": "Accounts",
+   "filed": "2010-10-20",
+   "financial_year": "2009-10",
+   "unit": "lakhs",
+   "revenue": 695.4,
+   "profit": -34.8
+  },
+  {
+   "id": "L120",
+   "form": "Annual return",
+   "filed": "2010-11-22",
+   "financial_year": "2009-10",
+   "shareholders": 7
+  },
+  {
+   "id": "L121",
+   "form": "Accounts",
+   "filed": "2011-10-20",
+   "financial_year": "2010-11",
+   "unit": "lakhs",
+   "revenue": 758.0,
+   "profit": 60.6
+  },
+  {
+   "id": "L122",
+   "form": "Annual return",
+   "filed": "2011-11-22",
+   "financial_year": "2010-11",
+   "shareholders": 8
+  },
+  {
+   "id": "L123",
+   "form": "Accounts",
+   "filed": "2012-10-20",
+   "financial_year": "2011-12",
+   "unit": "lakhs",
+   "revenue": 826.2,
+   "profit": 66.1
+  },
+  {
+   "id": "L124",
+   "form": "Annual return",
+   "filed": "2012-11-22",
+   "financial_year": "2011-12",
+   "shareholders": 8
+  },
+  {
+   "id": "L125",
+   "form": "Accounts",
+   "filed": "2013-10-20",
+   "financial_year": "2012-13",
+   "unit": "lakhs",
+   "revenue": 900.6,
+   "profit": 72.0
+  },
+  {
+   "id": "L126",
+   "form": "Annual return",
+   "filed": "2013-11-22",
+   "financial_year": "2012-13",
+   "shareholders": 8
+  },
+  {
+   "id": "L127",
+   "form": "Accounts",
+   "filed": "2014-10-20",
+   "financial_year": "2013-14",
+   "unit": "lakhs",
+   "revenue": 981.7,
+   "profit": 78.5
+  },
+  {
+   "id": "L128",
+   "form": "Annual return",
+   "filed": "2014-11-22",
+   "financial_year": "2013-14",
+   "shareholders": 8
+  },
+  {
+   "id": "L129",
+   "form": "Accounts",
+   "filed": "2015-10-20",
+   "financial_year": "2014-15",
+   "unit": "lakhs",
+   "revenue": 1070.1,
+   "profit": 85.6
+  },
+  {
+   "id": "L130",
+   "form": "Annual return",
+   "filed": "2015-11-22",
+   "financial_year": "2014-15",
+   "shareholders": 8
+  },
+  {
+   "id": "L131",
+   "form": "Accounts",
+   "filed": "2016-10-20",
+   "financial_year": "2015-16",
+   "unit": "lakhs",
+   "revenue": 1166.4,
+   "profit": 93.3
+  },
+  {
+   "id": "L132",
+   "form": "Annual return",
+   "filed": "2016-11-22",
+   "financial_year": "2015-16",
+   "shareholders": 8
+  },
+  {
+   "id": "L133",
+   "form": "Accounts",
+   "filed": "2017-10-20",
+   "financial_year": "2016-17",
+   "unit": "lakhs",
+   "revenue": 1271.4,
+   "profit": 101.7
+  },
+  {
+   "id": "L134",
+   "form": "Annual return",
+   "filed": "2017-11-22",
+   "financial_year": "2016-17",
+   "shareholders": 8
+  },
+  {
+   "id": "L135",
+   "form": "Accounts",
+   "filed": "2018-10-20",
+   "financial_year": "2017-18",
+   "unit": "lakhs",
+   "revenue": 1385.8,
+   "profit": 110.9
+  },
+  {
+   "id": "L136",
+   "form": "Annual return",
+   "filed": "2018-11-22",
+   "financial_year": "2017-18",
+   "shareholders": 8
+  },
+  {
+   "id": "L137",
+   "form": "Accounts",
+   "filed": "2019-10-20",
+   "financial_year": "2018-19",
+   "unit": "lakhs",
+   "revenue": 1288.8,
+   "profit": -64.4
+  },
+  {
+   "id": "L138",
+   "form": "Annual return",
+   "filed": "2019-11-22",
+   "financial_year": "2018-19",
+   "shareholders": 8
+  },
+  {
+   "id": "L139",
+   "form": "Accounts",
+   "filed": "2020-10-20",
+   "financial_year": "2019-20",
+   "unit": "lakhs",
+   "revenue": 1404.8,
+   "profit": 112.4
+  },
+  {
+   "id": "L140",
+   "form": "Annual return",
+   "filed": "2020-11-22",
+   "financial_year": "2019-20",
+   "shareholders": 8
+  },
+  {
+   "id": "L141",
+   "form": "Accounts",
+   "filed": "2021-10-20",
+   "financial_year": "2020-21",
+   "unit": "lakhs",
+   "revenue": 1531.2,
+   "profit": 122.5
+  },
+  {
+   "id": "L142",
+   "form": "Annual return",
+   "filed": "2021-11-22",
+   "financial_year": "2020-21",
+   "shareholders": 9
+  },
+  {
+   "id": "L143",
+   "form": "Accounts",
+   "filed": "2022-10-20",
+   "financial_year": "2021-22",
+   "unit": "lakhs",
+   "revenue": 1669.0,
+   "profit": 133.5
+  },
+  {
+   "id": "L144",
+   "form": "Annual return",
+   "filed": "2022-11-22",
+   "financial_year": "2021-22",
+   "shareholders": 9
+  },
+  {
+   "id": "L145",
+   "form": "Accounts",
+   "filed": "2023-10-20",
+   "financial_year": "2022-23",
+   "unit": "lakhs",
+   "revenue": 1819.2,
+   "profit": 145.5
+  },
+  {
+   "id": "L146",
+   "form": "Annual return",
+   "filed": "2023-11-22",
+   "financial_year": "2022-23",
+   "shareholders": 9
+  },
+  {
+   "id": "L147",
+   "form": "Accounts",
+   "filed": "2024-10-20",
+   "financial_year": "2023-24",
+   "unit": "lakhs",
+   "revenue": 1982.9,
+   "profit": 158.6
+  },
+  {
+   "id": "L148",
+   "form": "Annual return",
+   "filed": "2024-11-22",
+   "financial_year": "2023-24",
+   "shareholders": 9
+  },
+  {
+   "id": "L149",
+   "form": "Accounts",
+   "filed": "2025-10-20",
+   "financial_year": "2024-25",
+   "unit": "lakhs",
+   "revenue": 2161.4,
+   "profit": 172.9
+  },
+  {
+   "id": "L150",
+   "form": "Annual return",
+   "filed": "2025-11-22",
+   "financial_year": "2024-25",
+   "shareholders": 9
+  },
+  {
+   "id": "L900-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+   "form": "Director joined",
+   "filed": "2010-08-08",
+   "financial_year": null,
+   "name": "AveryveryverylongnamewithoutanyspacesAveryveryverylongnamewithoutanyspacesAveryveryverylongnamewithoutanyspacesAveryveryverylongnamewithoutanyspacesAveryveryverylongnamewithoutanyspaces"
+  }
+ ]
+}

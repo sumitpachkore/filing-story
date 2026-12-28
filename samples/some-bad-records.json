@@ -1,0 +1,79 @@
+{
+ "note": "This company and every figure are made up.",
+ "company": "Mixed Example Private Limited",
+ "filings": [
+  {
+   "id": "M1",
+   "form": "Accounts",
+   "filed": "2019-10-20",
+   "financial_year": "2018-19",
+   "unit": "lakhs",
+   "revenue": 6.2,
+   "profit": 0.4
+  },
+  {
+   "id": "M2",
+   "form": "Accounts",
+   "filed": "2020-10-20",
+   "financial_year": "2019-20",
+   "unit": "lakhs",
+   "revenue": 240.5,
+   "profit": 12.5
+  },
+  {
+   "id": "M3",
+   "form": "Accounts",
+   "filed": "2021-10-20",
+   "financial_year": "2020-21",
+   "unit": "lakhs",
+   "revenue": "about 260",
+   "profit": 14
+  },
+  {
+   "id": "M4",
+   "form": "Accounts",
+   "filed": "2022-10-20",
+   "financial_year": "2021-22",
+   "unit": "dollars",
+   "revenue": 281.3,
+   "profit": -9.6
+  },
+  {
+   "id": "M5",
+   "form": "Accounts",
+   "filed": "31/02/2023",
+   "financial_year": "2022-23",
+   "unit": "lakhs",
+   "revenue": 305.9,
+   "profit": 16.1
+  },
+  null,
+  "not a filing",
+  {
+   "form": "Accounts",
+   "revenue": 5
+  },
+  {
+   "id": "M6",
+   "form": "Director joined",
+   "filed": "soon",
+   "name": "Asha Pillai"
+  },
+  {
+   "id": "M7",
+   "form": "Loan repaid",
+   "filed": "2022-06-01",
+   "lender": "Sample Bank",
+   "amount_inr": 2500000
+  },
+  {
+   "id": "M8",
+   "form": "Accounts",
+   "filed": "2024-10-20",
+   "financial_year": "2023-24",
+   "unit": "lakhs",
+   "revenue": 330.2,
+   "profit": 18.4
+  }
+ ]
+}
