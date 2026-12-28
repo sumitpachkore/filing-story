@@ -28,6 +28,7 @@ export function showStory(story, sourceText) {
   $('opening').replaceChildren(...opening(story));
   $('chart-section').hidden = story.chart.length === 0;
   $('filings-section').hidden = false;
+  $('test-tool').open = false;
   $('story').hidden = false; // the charts need a visible container to measure
   drawCharts($('charts'), story.chart);
   $('years').replaceChildren(...showInParts(story.years, SETTINGS.yearsShown, 'years', yearCard));
@@ -48,6 +49,7 @@ export function showProblem({ title, detail }) {
   $('company').textContent = 'Company filings';
   $('story').hidden = true;
   $('filings-section').hidden = true;
+  $('test-tool').open = true; // with no story to read, trying another file is the next step
   $('opening').replaceChildren(el('h1', {}, title), el('p', { class: 'summary' }, detail));
 }
 

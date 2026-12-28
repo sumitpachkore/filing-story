@@ -154,7 +154,8 @@ tr.skipped td:first-child { border-left: 4px solid var(--mark); padding-left: .6
 
 /* A testing tool, kept apart from the story */
 footer { padding-block: .75rem 1.25rem; font-size: .875rem; }
-footer::before { content: ""; display: block; border-top: 1px solid var(--line); }
+#filings-section { padding-bottom: 0; }
+#filings-section::after { content: ""; display: block; margin-top: var(--space); border-top: 1px solid var(--line); }
 .test-tool > summary { padding-block: .75rem; font-weight: 400; color: var(--ink-soft); }
 .test-tool .button { min-height: 2.5rem; }
 
