@@ -350,18 +350,21 @@ const WORDS = {
   }),
 };
 const ORDER = Object.keys(WORDS); // the most important kinds come first
+// Shown under "Smaller notes". Every other kind changes the figures or events in the story.
+const SMALLER = ['loan-unmatched', 'duplicate', 'id-conflict', 'missing-returns', 'late-accounts', 'date-format', 'bad-date'];
 
 function buildIssues({ findings, corrections }, skipped) {
   const issues = sorted(findings, (a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type))
     .map((finding) => ({
       ...WORDS[finding.type](finding),
       type: finding.type,
+      smaller: SMALLER.includes(finding.type),
       ids: finding.ids,
       corrections: corrections.filter((c) => c.type === finding.type && (finding.type === 'mixed-units' || finding.ids.includes(c.id))),
     }));
   if (skipped.length) {
     issues.unshift({
-      type: 'skipped', short: 'Left out of the story.', ids: [], corrections: [],
+      type: 'skipped', smaller: false, short: 'Left out of the story.', ids: [], corrections: [],
       title: `${count(skipped.length, 'record')} could not be used`,
       found: skipped.slice(0, 5).map((s) => `Record ${s.position}: ${s.reason}`).join(' ') + (skipped.length > 5 ? ` And ${skipped.length - 5} more.` : ''),
       did: 'We left them out of the story. They are marked in the list of filings.',

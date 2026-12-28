@@ -160,3 +160,9 @@ test('nothing says that every amount is shown in lakhs', () => {
   const pages = ['index.html', 'README.md', 'DECISIONS.md'].map((f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'));
   assert.doesNotMatch([JSON.stringify(story.issues), ...pages].join(' '), /(every|all) amounts? (is |are )?(converted |shown )?(to|in) lakhs/i);
 });
+
+test('problems that change the story are separate from smaller notes', () => {
+  const types = (smaller) => story.issues.filter((i) => i.smaller === smaller).map((i) => i.type);
+  assert.deepEqual(types(false), ['unit-reading', 'mixed-units', 'missing-accounts', 'loan-order', 'revised']);
+  assert.deepEqual(types(true), ['duplicate', 'missing-returns', 'late-accounts', 'date-format']);
+});

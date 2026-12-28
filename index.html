@@ -38,7 +38,8 @@
 
       <section class="wrap" aria-labelledby="years-title">
         <h2 id="years-title">Year by year</h2>
-        <p class="lead">Years run from April to March. Open one for its figures and events.</p>
+        <p class="lead">Years run from April to March. Open one for its events and sources.</p>
+        <div class="year-heads" aria-hidden="true"><span>Year</span><span>What happened</span><span>Revenue</span><span>Profit or loss</span></div>
         <div id="years"></div>
       </section>
 
@@ -49,8 +50,10 @@
           <div id="issues"></div>
         </div>
       </section>
+    </div>
 
-      <section class="wrap" aria-labelledby="filings-title">
+    <div class="wrap ending">
+      <section id="filings-section" aria-labelledby="filings-title" hidden>
         <h2 id="filings-title">All filings</h2>
         <p class="lead">These are the original records, before we changed anything.</p>
         <p><a class="button" id="download">Download the filings (JSON)</a></p>
@@ -59,17 +62,17 @@
           <div id="filings"></div>
         </details>
       </section>
-    </div>
 
-    <section class="wrap try" aria-labelledby="try-title">
-      <h2 id="try-title">Try other data</h2>
-      <p class="lead">See how this page copes with difficult files, or open one of your own. Your file stays in your browser.</p>
-      <ul class="samples" id="samples"></ul>
-      <p>
-        <input class="visually-hidden" type="file" id="file" accept=".json,application/json">
-        <label class="button quiet" for="file">Open a JSON file</label>
-      </p>
-    </section>
+      <section class="try" aria-labelledby="try-title">
+        <h2 id="try-title">Try other data</h2>
+        <p class="lead">See how this page copes with difficult files, or open one of your own. Your file stays in your browser.</p>
+        <ul class="samples" id="samples"></ul>
+        <p>
+          <input class="visually-hidden" type="file" id="file" accept=".json,application/json">
+          <label class="button quiet" for="file">Open a JSON file</label>
+        </p>
+      </section>
+    </div>
   </main>
 </body>
 </html>

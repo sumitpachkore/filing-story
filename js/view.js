@@ -28,13 +28,17 @@ export function showStory(story, sourceText) {
   $('made-up').textContent = story.note;
   $('opening').replaceChildren(...opening(story));
   $('chart-section').hidden = story.chart.length === 0;
+  $('filings-section').hidden = false;
   $('story').hidden = false; // the charts need a visible container to measure
   drawCharts($('charts'), story.chart);
   $('years').replaceChildren(...showInParts(story.years, SETTINGS.yearsShown, 'years', yearCard));
   $('found-lead').textContent = story.issues.length
     ? 'Each problem, and what we did about it. Open one for the details.'
     : 'We checked these filings and found no problems.';
-  $('issues').replaceChildren(...showInParts(story.issues, SETTINGS.issuesShown, 'issues', issueCard));
+  $('issues').replaceChildren(...[
+    issueGroup('Changes the story', story.issues.filter((i) => !i.smaller), 'main'),
+    issueGroup('Smaller notes', story.issues.filter((i) => i.smaller), 'smaller'),
+  ].filter(Boolean));
   $('filings-summary').textContent = `${story.filings.length} original records`;
   $('filings').replaceChildren(...filingsTable(story.filings));
   setDownload(sourceText);
@@ -45,6 +49,7 @@ export function showProblem({ title, detail }) {
   $('company').textContent = 'Company filings';
   $('made-up').textContent = '';
   $('story').hidden = true;
+  $('filings-section').hidden = true;
   $('opening').replaceChildren(el('h1', {}, title), el('p', { class: 'summary' }, detail));
 }
 
@@ -84,22 +89,28 @@ function opening({ headline, summary, latest, issues }) {
   ];
 }
 
-// One line per year. The figures and events open on tap.
+// Year, main event, revenue and profit are always on show. The rest opens on tap.
 function yearCard({ name, title, tag, figures, notes, events, shareholders }) {
+  const figure = (kind, label, value) => el('span', { class: `figure ${kind}` }, el('span', { class: 'label' }, `${label} `), value);
   return el('details', { class: figures ? 'year' : 'year gap' },
     el('summary', {},
       el('span', { class: 'year-name' }, name),
-      el('span', { class: 'line' }, el('span', { class: 'title' }, title), tag ? el('span', { class: 'tag' }, tag) : '')),
+      el('span', { class: 'event' }, el('span', { class: 'title' }, title), tag ? el('span', { class: 'tag' }, tag) : ''),
+      figure('revenue', 'Revenue', figures ? figures.revenue : '–'),
+      figure(figures?.profitLabel === 'Loss' ? 'profit loss' : 'profit', figures?.profitLabel ?? 'Profit', figures ? figures.profit : '–')),
     el('div', { class: 'more-detail' },
-      figures ? el('dl', { class: 'figures' },
-        el('div', {}, el('dt', {}, 'Revenue'), el('dd', {}, figures.revenue), figures.change ? el('dd', { class: 'note' }, figures.change) : ''),
-        el('div', { class: figures.profitLabel === 'Loss' && 'loss' }, el('dt', {}, figures.profitLabel), el('dd', {}, figures.profit))) : '',
+      figures?.change ? el('p', {}, `Revenue: ${figures.change[0].toLowerCase()}${figures.change.slice(1)}.`) : '',
       notes.map(({ tag: label, text }) => el('p', { class: 'flag' }, el('strong', {}, `${label}:`), ` ${text}`)),
       events.length ? el('ul', { class: 'events' }, events.map((event) => el('li', {},
         event.text, el('span', { class: 'source' }, ` ${event.source}`)))) : '',
       shareholders ? el('p', {}, shareholders) : '',
       figures ? el('p', { class: 'source' }, `Accounts: ${figures.source}.`) : '',
       !figures && !events.length && !shareholders ? el('p', {}, 'Nothing else in this file for this year.') : ''));
+}
+
+function issueGroup(heading, issues, kind) {
+  return issues.length ? el('div', { class: `issue-group ${kind}` },
+    el('h3', {}, heading), showInParts(issues, SETTINGS.issuesShown, 'issues', issueCard)) : null;
 }
 
 // Two lines per problem: what it is and what we did. The rest opens on tap.
