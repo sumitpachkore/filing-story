@@ -13,11 +13,11 @@ const unique = (items) => [...new Set(items)];
 const MANY = 4; // more years than this are counted, not listed, in the opening
 const share = (value) => Math.round(Math.abs(value) * 100);
 
-export function buildStory(cleaned, { company, note, filings, skipped }) {
+export function buildStory(cleaned, { company, filings, skipped }) {
   const years = buildYears(cleaned);
   const issues = buildIssues(cleaned, skipped);
   return {
-    company, note, years, issues,
+    company, years, issues,
     ...buildOpening(cleaned),
     chart: buildChart(cleaned),
     filings: listFilings(filings, skipped),
@@ -154,6 +154,7 @@ function buildYears(cleaned) {
     years.push({
       name: yearName(year),
       title,
+      happened: eventLine(inYear, loanDoubt),
       tag: notes.length > 1 ? `${notes.length} warnings` : notes[0]?.tag ?? '',
       figures: account ? {
         revenue: money(account.revenue), profit: money(Math.abs(account.profit)), profitLabel: account.profit < 0 ? 'Loss' : 'Profit',
@@ -196,12 +197,32 @@ function accountNotes(account, incorporated) {
   for (const old of account.replaced ?? []) {
     notes.push({ tag: 'Revised', text: `An earlier version (${old.id}) showed ${money(old.revenue)} revenue and a ${money(Math.abs(old.profit))} ${result(old.profit)}.` });
   }
-  if (account.late) notes.push({ tag: 'Filed late', text: 'These accounts were filed after 31 December, later than is usual.' });
+  if (account.late) notes.push({ tag: 'Filed later than usual', text: 'These accounts were filed after 31 December.' });
   if (incorporated && yearOfDate(incorporated) === account.year) {
     notes.push({ tag: 'Part year', text: `The company was incorporated on or before ${day(incorporated)}, so its first year may be shorter than the others.` });
   }
   return notes;
 }
+
+// One short line for the closed row, such as "Shares allotted, raising ₹45 lakh". eventText() has the full wording.
+function eventLine(events, loanDoubt) {
+  const of = (form) => events.filter((f) => f.form === form);
+  const sum = (event) => (event.amount === undefined ? '' : money(event.amount));
+  const loan = (event) => (sum(event) ? `${sum(event)} loan` : 'Loan');
+  const names = (form) => of(form).map((f) => f.raw.name ?? 'one director');
+
+  const parts = of('Incorporation').map((f) => `Incorporated${sum(f) ? ` with ${sum(f)} of capital` : ''}`);
+  parts.push(...of('Share allotment').map((f) => `Shares allotted${sum(f) ? `, raising ${sum(f)}` : ''}`));
+  const [registered, repaid] = [of('Loan registered'), of('Loan repaid')];
+  if (loanDoubt && registered.length === 1 && repaid.length === 1) parts.push(`${loan(registered[0])}, repayment dated first`);
+  else parts.push(...registered.map((f) => `${loan(f)} registered`), ...repaid.map((f) => `${loan(f)} recorded as repaid`));
+  const directors = [['Director left', 'left'], ['Director joined', 'joined']]
+    .filter(([form]) => of(form).length).map(([form, verb]) => `${list(names(form))} ${verb}`);
+  if (directors.length) parts.push(`Directors: ${directors.join(', ')}`);
+  parts.push(...events.filter((f) => !KNOWN_EVENTS.includes(f.form)).map((f) => `${f.form} filed`));
+  return parts.join('; ');
+}
+const KNOWN_EVENTS = ['Incorporation', 'Share allotment', 'Loan registered', 'Loan repaid', 'Director left', 'Director joined'];
 
 function eventText({ form, raw, amount }) {
   const sum = amount === undefined ? 'an amount not given' : money(amount);
@@ -329,7 +350,7 @@ const WORDS = {
     did: `We list the years here.${f.notYetDue.length ? ` ${yearRanges(f.notYetDue)} is not counted, because it may not have been due when the file ends.` : ''}`,
   }),
   'late-accounts': (f) => ({
-    title: `${yearName(f.years[0])} accounts were filed late`,
+    title: `${yearName(f.years[0])} accounts filed later than usual`,
     short: 'Noted only. The file gives no deadline.',
     found: `${f.ids[0]} was filed on ${day(f.filed)}. Accounts are usually filed by the end of October.`,
     did: 'We mention it, but the file doesn’t show which deadline applied.',

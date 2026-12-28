@@ -49,5 +49,5 @@ export function check(raw) {
   if (records.length === 0) {
     return fail('None of these filings can be used', `We checked ${raw.filings.length}. The first problem: ${skipped[0].reason}`);
   }
-  return { ok: true, company, note: isText(raw.note) ? raw.note : '', records, skipped };
+  return { ok: true, company, records, skipped };
 }

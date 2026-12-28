@@ -49,9 +49,7 @@ main section { padding-block: var(--space); }
 /* Opening */
 .hero { background: var(--board); color: #fff; padding-block: 1.25rem clamp(2rem, 4vw, 3rem); }
 .hero :focus-visible { outline-color: var(--mark); }
-.masthead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 2rem; }
-.company { font-weight: 650; max-width: 60ch; }
-.made-up { color: var(--board-soft); font-size: .9375rem; }
+.company { max-width: 45ch; font-size: clamp(1.375rem, 2.6vw, 2rem); font-weight: 650; font-stretch: 105%; line-height: 1.2; text-wrap: balance; }
 .viewing { margin-top: 1rem; padding: .6rem .9rem; background: var(--mark); color: var(--ink); }
 #opening { padding-top: clamp(2rem, 5vw, 3.5rem); }
 .opening { display: grid; gap: 2.5rem clamp(2rem, 6vw, 5rem); }
@@ -118,6 +116,8 @@ strong { font-weight: 650; }
 .year-name { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .event { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .4rem; }
 .tag { padding: 0 .3rem; font-size: .75rem; font-weight: 600; background: var(--mark); white-space: nowrap; }
+/* Never more than two lines, however long the names are. The full text opens on tap. */
+.happened { flex: 0 0 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: .9375rem; font-weight: 400; }
 .year .figure { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .year .label { font-weight: 400; color: var(--ink-soft); }
 .year .loss .label { font-weight: 600; color: var(--loss); }
@@ -173,6 +173,10 @@ tr.skipped td:first-child { border-left: 4px solid var(--mark); padding-left: .6
   .year-heads + #years { margin-top: .25rem; }
   .year .figure, .year-heads span:nth-child(n+3) { text-align: right; }
   .year .figure:not(.loss) .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .year .happened { grid-area: 2 / 2; }
+  .year .figure { grid-row: 1 / span 2; }
+  .year .revenue { grid-column: 3; }
+  .year .profit { grid-column: 4; }
   .year .more-detail { padding-left: 6.5rem; }
   #filings td:nth-child(-n+4) { white-space: nowrap; }
   #filings td:first-child { white-space: normal; min-width: 4rem; max-width: 7rem; }
@@ -191,7 +195,7 @@ tr.skipped td:first-child { border-left: 4px solid var(--mark); padding-left: .6
 /* Phone: each filing becomes a small block instead of a table row. */
 @media (max-width: 47.99rem) {
   .year > summary { font-size: .9375rem; }
-  .year .figure { font-size: .875rem; }
+  .year .figure, .happened { font-size: .875rem; }
   .year .revenue { margin-right: .5rem; }
   .event { flex-basis: calc(100% - 5rem); }
   #filings table, #filings tbody, #filings tr, #filings td { display: block; }

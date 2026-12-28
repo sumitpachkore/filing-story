@@ -25,7 +25,6 @@ const keepTogether = (text) => {
 export function showStory(story, sourceText) {
   document.title = `${story.company}: a story from its filings`;
   $('company').textContent = story.company;
-  $('made-up').textContent = story.note;
   $('opening').replaceChildren(...opening(story));
   $('chart-section').hidden = story.chart.length === 0;
   $('filings-section').hidden = false;
@@ -47,7 +46,6 @@ export function showStory(story, sourceText) {
 export function showProblem({ title, detail }) {
   document.title = title;
   $('company').textContent = 'Company filings';
-  $('made-up').textContent = '';
   $('story').hidden = true;
   $('filings-section').hidden = true;
   $('opening').replaceChildren(el('h1', {}, title), el('p', { class: 'summary' }, detail));
@@ -90,12 +88,13 @@ function opening({ headline, summary, latest, issues }) {
 }
 
 // Year, main event, revenue and profit are always on show. The rest opens on tap.
-function yearCard({ name, title, tag, figures, notes, events, shareholders }) {
+function yearCard({ name, title, tag, happened, figures, notes, events, shareholders }) {
   const figure = (kind, label, value) => el('span', { class: `figure ${kind}` }, el('span', { class: 'label' }, `${label} `), value);
   return el('details', { class: figures ? 'year' : 'year gap' },
     el('summary', {},
       el('span', { class: 'year-name' }, name),
       el('span', { class: 'event' }, el('span', { class: 'title' }, title), tag ? el('span', { class: 'tag' }, tag) : ''),
+      happened ? el('span', { class: 'happened' }, happened) : '',
       figure('revenue', 'Revenue', figures ? figures.revenue : '–'),
       figure(figures?.profitLabel === 'Loss' ? 'profit loss' : 'profit', figures?.profitLabel ?? 'Profit', figures ? figures.profit : '–')),
     el('div', { class: 'more-detail' },

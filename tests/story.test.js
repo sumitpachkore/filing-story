@@ -95,7 +95,7 @@ test('a very long history is counted, not listed, in the opening', () => {
 test('a year with a warning shows a tag before it is opened', () => {
   const tags = Object.fromEntries(story.years.filter((y) => y.tag).map((y) => [y.name, y.tag]));
   assert.deepEqual(tags, { '2016-17': 'Part year', '2019-20': '2 warnings', '2021-22': 'Revised', '2023-24': 'Our reading' });
-  assert.deepEqual(year('2019-20').notes.map((n) => n.tag), ['Filed late', 'Loan dates']);
+  assert.deepEqual(year('2019-20').notes.map((n) => n.tag), ['Filed later than usual', 'Loan dates']);
 });
 
 test('all 9 problems have one short line for the problem and one for what we did', () => {
@@ -165,4 +165,19 @@ test('problems that change the story are separate from smaller notes', () => {
   const types = (smaller) => story.issues.filter((i) => i.smaller === smaller).map((i) => i.type);
   assert.deepEqual(types(false), ['unit-reading', 'mixed-units', 'missing-accounts', 'loan-order', 'revised']);
   assert.deepEqual(types(true), ['duplicate', 'missing-returns', 'late-accounts', 'date-format']);
+});
+
+test('each year with events has one short line, and other years have none', () => {
+  const lines = Object.fromEntries(story.years.filter((y) => y.happened).map((y) => [y.name, y.happened]));
+  assert.deepEqual(lines, {
+    '2016-17': 'Incorporated with ₹1 lakh of capital',
+    '2018-19': 'Shares allotted, raising ₹45 lakh',
+    '2019-20': '₹1.2 crore loan, repayment dated first',
+    '2020-21': 'Directors: Arvind Rao left, Farah Khan joined',
+  });
+  for (const y of story.years) assert.equal(Boolean(y.happened), y.events.length > 0);
+});
+
+test('late accounts are described as later than usual', () => {
+  assert.doesNotMatch(JSON.stringify(story), /filed late\b/i);
 });
