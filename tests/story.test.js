@@ -15,10 +15,13 @@ const year = (name) => story.years.find((y) => y.name === name);
 
 test('the headline and summary come from the figures', () => {
   assert.equal(story.headline, 'Growth, a setback in 2019-20, then recovery');
-  assert.equal(story.summary.join(' '), 'Revenue grew from ₹18.4 lakh in 2016-17 to ₹2.15 crore in 2018-19, and an early loss gave way to profit. '
-    + 'In 2019-20, revenue fell to ₹1.98 crore, with a ₹22.6 lakh loss. Accounts for 2020-21 are not in this file. '
-    + 'The 2021-22 accounts show higher revenue of ₹4.13 crore and a ₹29.8 lakh profit. '
-    + 'By 2024-25, revenue had reached ₹11.25 crore, with a ₹1.02 crore profit.');
+  assert.deepEqual(story.summary, [
+    'Revenue grew from ₹18.4 lakh in 2016-17 to ₹2.15 crore in 2018-19.',
+    'In 2019-20 it fell to ₹1.98 crore, with a ₹22.6 lakh loss.',
+    'The 2020-21 accounts are not in this file, but by 2024-25 revenue was 5.2 times its 2018-19 level, with a profit.',
+  ]);
+  assert.ok(story.summary.join(' ').match(/₹/g).length <= 4);
+  for (const { value } of story.latest.figures) assert.ok(!story.summary.join(' ').includes(value), 'not repeated from the figures below');
   assert.equal(tell({ ...raw, filings: raw.filings.filter((f) => f.id === 'S1014') }).headline, 'Revenue was ₹18.4 lakh in 2016-17');
 });
 
@@ -128,6 +131,7 @@ const tellYears = (...pairs) => tell({ filings: pairs.map(([revenue, profit], i)
 test('growth, setback and recovery is told only when the figures have that shape', () => {
   assert.match(tellYears([10, 1], [20, 2], [15, -1], [30, 3]).headline, /setback in 2018-19, then recovery/);
   assert.match(tellYears([10, 1], [20, 2], [15, 1], [12, -1], [30, 3]).headline, /setback in 2018-19 to 2019-20/);
+  assert.equal(tellYears([10, 1], [20, 2], [15, -1], [30, 3]).summary[2], 'By 2019-20 revenue was above its 2017-18 level, with a profit.');
   const others = {
     'steady growth': [[10, 1], [20, 2], [30, 3]],
     'no recovery yet': [[10, 1], [20, 2], [15, -1]],

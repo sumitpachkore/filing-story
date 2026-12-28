@@ -61,26 +61,31 @@ function growthSetbackRecovery(accounts, missingAccounts) {
   const oneSetback = start > 1 && end < accounts.length - 1 && isSetback.slice(start, end + 1).every(Boolean);
   if (!oneSetback) return null;
 
-  const [first, peak, low, next, last] = [accounts[0], accounts[start - 1], accounts[end], accounts[end + 1], accounts[accounts.length - 1]];
+  const [first, peak, low, last] = [accounts[0], accounts[start - 1], accounts[end], accounts[accounts.length - 1]];
   if (peak.revenue <= first.revenue || last.revenue <= peak.revenue || last.profit <= 0) return null;
 
+  // Three sentences and at most four amounts. The latest figures are shown just below, so they aren't repeated here.
   const at = (account) => `${money(account.revenue)}${readingMark(account)}`;
-  const outcome = (account) => (account.profit === 0 ? 'no profit or loss' : `a ${money(Math.abs(account.profit))} ${result(account.profit)}`);
-  const when = start === end ? yearName(low.year) : `${yearName(accounts[start].year)} to ${yearName(low.year)}`;
-
-  const earlyLoss = first.profit < 0 && peak.profit > 0 ? ', and an early loss gave way to profit' : '';
-  const summary = [`Revenue grew from ${at(first)} in ${yearName(first.year)} to ${at(peak)} in ${yearName(peak.year)}${earlyLoss}.`];
-
+  const oneYear = start === end;
+  const when = oneYear ? yearName(low.year) : `${yearName(accounts[start].year)} to ${yearName(low.year)}`;
+  const outcome = low.profit === 0 ? 'no profit or loss' : `a ${money(Math.abs(low.profit))} ${result(low.profit)}`;
   const change = Math.sign(low.revenue - peak.revenue); // -1 fell, 0 level, 1 rose
-  const verb = start === end ? ['fell to', 'stayed at', 'rose to'][change + 1] : ['had fallen to', 'was', 'had risen to'][change + 1];
-  summary.push(`${start === end ? 'In' : 'By'} ${yearName(low.year)}, revenue ${verb} ${at(low)}, with ${outcome(low)}.`);
+  const verb = (oneYear ? ['fell to', 'stayed at', 'rose to'] : ['had fallen to', 'was', 'had risen to'])[change + 1];
 
-  if (missingAccounts.length) summary.push(`Accounts for ${yearRanges(missingAccounts)} are not in this file.`);
-  if (next !== last) {
-    summary.push(`The ${yearName(next.year)} accounts show ${next.revenue > low.revenue ? 'higher ' : ''}revenue of ${at(next)} and ${outcome(next)}.`);
-  }
-  summary.push(`By ${yearName(last.year)}, revenue had reached ${at(last)}, with ${outcome(last)}.`);
-  return { headline: `Growth, a setback in ${when}, then recovery`, summary };
+  const ratio = last.revenue / peak.revenue;
+  const level = `its ${yearName(peak.year)} level${readingMark(peak)}`;
+  const above = ratio >= 2 ? `${ratio.toLocaleString('en-IN', { maximumFractionDigits: 1 })} times ${level}` : `above ${level}`;
+  const missing = missingAccounts.length > MANY ? `Accounts for ${missingAccounts.length} years are` : `The ${yearRanges(missingAccounts)} accounts are`;
+  const recovery = `by ${yearName(last.year)} revenue was ${above}${readingMark(last)}, with a profit.`;
+
+  return {
+    headline: `Growth, a setback in ${when}, then recovery`,
+    summary: [
+      `Revenue grew from ${at(first)} in ${yearName(first.year)} to ${at(peak)} in ${yearName(peak.year)}.`,
+      `${oneYear ? 'In' : 'By'} ${yearName(low.year)} it ${verb} ${at(low)}, with ${outcome}.`,
+      missingAccounts.length ? `${missing} not in this file, but ${recovery}` : `B${recovery.slice(1)}`,
+    ],
+  };
 }
 
 function plainOpening(accounts, missingAccounts) {
