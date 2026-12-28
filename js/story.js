@@ -4,7 +4,7 @@ import { SETTINGS } from './settings.js';
 import * as format from './format.js';
 import { sorted } from './helpers.js';
 
-const { lakhs, yearName, yearOfDate, yearRanges, list, count } = format;
+const { money, yearName, yearOfDate, yearRanges, list, count } = format;
 const day = format.date;
 const result = (profit) => (profit < 0 ? 'loss' : 'profit');
 const isReading = (account) => account.readAs !== account.unit;
@@ -32,7 +32,7 @@ function buildOpening({ accounts, missingAccounts }) {
   }
   const first = accounts[0];
   const last = accounts[accounts.length - 1];
-  const amount = (account) => format.headline(account.revenue);
+  const amount = (account) => money(account.revenue);
 
   let headline = `Revenue was ${amount(last)} in ${yearName(last.year)}`;
   if (first !== last) {
@@ -64,10 +64,10 @@ function buildOpening({ accounts, missingAccounts }) {
     latest: {
       year: yearName(last.year),
       figures: [
-        { label: 'Revenue', value: format.headline(last.revenue), note: compareRevenue(last, previous) },
+        { label: 'Revenue', value: money(last.revenue), note: compareRevenue(last, previous) },
         {
-          label: last.profit < 0 ? 'Loss' : 'Profit', value: format.headline(Math.abs(last.profit)),
-          note: previous ? `${lakhs(Math.abs(previous.profit))} ${result(previous.profit)} in ${yearName(previous.year)}${readingMark(previous)}` : '',
+          label: last.profit < 0 ? 'Loss' : 'Profit', value: money(Math.abs(last.profit)),
+          note: previous ? `${money(Math.abs(previous.profit))} ${result(previous.profit)} in ${yearName(previous.year)}${readingMark(previous)}` : '',
         },
       ],
       warning: last.scaleWarning ? 'This year looks out of line with the year before. Check the original filing.' : '',
@@ -109,7 +109,7 @@ function buildYears(cleaned) {
       name: yearName(year),
       title,
       figures: account ? {
-        revenue: lakhs(account.revenue), profit: lakhs(Math.abs(account.profit)), profitLabel: account.profit < 0 ? 'Loss' : 'Profit',
+        revenue: money(account.revenue), profit: money(Math.abs(account.profit)), profitLabel: account.profit < 0 ? 'Loss' : 'Profit',
         change: saidInTitle ? '' : compareRevenue(account, previous),
         source: `${account.id}${account.filed ? `, filed ${day(account.filed)}` : ''}`,
       } : null,
@@ -148,7 +148,7 @@ function accountNotes(account, incorporated) {
   }
   if (account.scaleWarning) notes.push({ tag: 'Check this', text: 'Revenue looks far out of line with the nearest years. We left it as filed.' });
   for (const old of account.replaced ?? []) {
-    notes.push({ tag: 'Revised', text: `An earlier version (${old.id}) showed ${lakhs(old.revenue)} revenue and a ${lakhs(Math.abs(old.profit))} ${result(old.profit)}.` });
+    notes.push({ tag: 'Revised', text: `An earlier version (${old.id}) showed ${money(old.revenue)} revenue and a ${money(Math.abs(old.profit))} ${result(old.profit)}.` });
   }
   if (account.late) notes.push({ tag: 'Filed late', text: 'These accounts were filed after 31 December, later than is usual.' });
   if (incorporated && yearOfDate(incorporated) === account.year) {
@@ -158,16 +158,16 @@ function accountNotes(account, incorporated) {
 }
 
 function eventText({ form, raw, amount }) {
-  const money = amount === undefined ? 'an amount not given' : lakhs(amount);
+  const sum = amount === undefined ? 'an amount not given' : money(amount);
   const lender = raw.lender ?? 'an unnamed lender';
   const directors = Array.isArray(raw.directors) ? raw.directors.filter((d) => typeof d === 'string') : [];
   switch (form) {
     case 'Incorporation':
-      return `The company was incorporated${amount === undefined ? '' : ` with ${money} of capital`}.${directors.length ? ` ${directors.length === 1 ? 'Director' : 'Directors'}: ${list(directors)}.` : ''}`;
+      return `The company was incorporated${amount === undefined ? '' : ` with ${sum} of capital`}.${directors.length ? ` ${directors.length === 1 ? 'Director' : 'Directors'}: ${list(directors)}.` : ''}`;
     case 'Share allotment':
-      return `${Number.isFinite(raw.shares) ? `${raw.shares.toLocaleString('en-IN')} shares` : 'Shares'} were allotted, raising ${money}.`;
-    case 'Loan registered': return `A loan from ${lender} was registered, for ${money}.`;
-    case 'Loan repaid': return `A loan from ${lender} was recorded as repaid, for ${money}.`;
+      return `${Number.isFinite(raw.shares) ? `${raw.shares.toLocaleString('en-IN')} shares` : 'Shares'} were allotted, raising ${sum}.`;
+    case 'Loan registered': return `A loan from ${lender} was registered, for ${sum}.`;
+    case 'Loan repaid': return `A loan from ${lender} was recorded as repaid, for ${sum}.`;
     case 'Director left': return `${raw.name ?? 'An unnamed director'} left as a director.`;
     case 'Director joined': return `${raw.name ?? 'An unnamed director'} joined as a director.`;
     default: return `${form} filed.`;
@@ -214,7 +214,7 @@ const WORDS = {
     status: 'Our reading',
     title: `${yearName(f.years[0])} accounts seem to use the wrong unit`,
     found: `Revenue is filed as ${f.account.raw.revenue} ${f.account.unit}, at least ${SETTINGS.outlierTimes} times away from both ${list(f.compared.map(yearName))}.`,
-    did: `We read the figures as ${f.account.readAs}, which puts revenue at ${lakhs(f.account.revenue)}. The filings don’t prove this, so it is labelled wherever it appears.`,
+    did: `We read the figures as ${f.account.readAs}, which puts revenue at ${money(f.account.revenue)}. The filings don’t prove this, so it is labelled wherever it appears.`,
   }),
   'mixed-units': (f) => ({
     status: 'Converted',
@@ -231,7 +231,7 @@ const WORDS = {
   'loan-order': (f) => ({
     status: 'Not settled',
     title: 'A loan is repaid before it is registered',
-    found: `${f.repaid.id} records ${lakhs(f.repaid.amount ?? 0)} repaid to ${f.repaid.raw.lender ?? 'the lender'} on ${day(f.repaid.filed)}. The matching loan, ${f.loan.id}, was registered on ${day(f.loan.filed)}.`,
+    found: `${f.repaid.id} records ${money(f.repaid.amount ?? 0)} repaid to ${f.repaid.raw.lender ?? 'the lender'} on ${day(f.repaid.filed)}. The matching loan, ${f.loan.id}, was registered on ${day(f.loan.filed)}.`,
     did: 'We show both dates as filed. One date may be wrong, or these may be two different loans. This file doesn’t settle whether the registered loan was repaid.',
   }),
   'loan-unmatched': (f) => ({
@@ -241,7 +241,7 @@ const WORDS = {
   }),
   revised: (f) => ({
     status: 'Corrected', title: `${yearName(f.years[0])} accounts were filed more than once`,
-    found: `${f.used.id} is marked “Revised”. Revenue is ${lakhs(f.used.revenue)}, first filed as ${lakhs(f.first.revenue)}. The ${result(f.used.profit)} is ${lakhs(Math.abs(f.used.profit))}, first filed as a ${lakhs(Math.abs(f.first.profit))} ${result(f.first.profit)}.`,
+    found: `${f.used.id} is marked “Revised”. Revenue is ${money(f.used.revenue)}, first filed as ${money(f.first.revenue)}. The ${result(f.used.profit)} is ${money(Math.abs(f.used.profit))}, first filed as a ${money(Math.abs(f.first.profit))} ${result(f.first.profit)}.`,
     did: 'We use the revised accounts and mention the first version in that year.',
   }),
   'several-accounts': (f) => ({
@@ -251,12 +251,12 @@ const WORDS = {
   }),
   'scale-edge': (f) => ({
     status: 'Check this', title: `${yearName(f.years[0])} revenue looks out of line`,
-    found: `Revenue of ${lakhs(f.account.revenue)} is far from ${yearName(f.compared[0])}, the only neighbouring year with accounts.`,
+    found: `Revenue of ${money(f.account.revenue)} is far from ${yearName(f.compared[0])}, the only neighbouring year with accounts.`,
     did: 'We left it as filed. One neighbouring year isn’t enough evidence to change it.',
   }),
   'scale-unexplained': (f) => ({
     status: 'Check this', title: `${yearName(f.years[0])} revenue looks out of line`,
-    found: `Revenue of ${lakhs(f.account.revenue)} is far from both ${list(f.compared.map(yearName))}.`,
+    found: `Revenue of ${money(f.account.revenue)} is far from both ${list(f.compared.map(yearName))}.`,
     did: 'We left it as filed, because reading it in another unit doesn’t clearly explain it.',
   }),
   'unknown-unit': (f) => ({

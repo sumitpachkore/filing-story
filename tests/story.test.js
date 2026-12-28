@@ -94,3 +94,13 @@ test('every timeline warning is always shown, never folded away', () => {
   assert.deepEqual(tags, ['Part of a year', 'Filed late', 'Revised', 'Our reading']);
   assert.equal(story.years.flatMap((y) => y.events).filter((e) => e.warning).length, 2);
 });
+
+test('text uses crores from 1 crore up and lakhs below, and charts stay in lakhs', () => {
+  assert.equal(year('2017-18').figures.revenue, '₹96.4 lakh');
+  assert.equal(year('2018-19').figures.revenue, '₹2.15 crore');
+  assert.equal(year('2024-25').figures.profit, '₹1.02 crore');
+  assert.ok(year('2019-20').events.every((e) => e.text.includes('₹1.2 crore')));
+  assert.equal(story.chart[2].revenue, 214.7);
+  const told = JSON.stringify([story.headline, story.summary, story.latest, story.years, story.issues.map((i) => [i.found, i.did])]);
+  assert.doesNotMatch(told, /₹[\d,]*\d{3}(\.\d+)? lakh/, 'no text shows 100 lakh or more');
+});

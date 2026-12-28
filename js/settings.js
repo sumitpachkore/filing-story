@@ -10,7 +10,7 @@ export const SETTINGS = {
   accountsDueBy: '10-30',
   annualReturnDueBy: '11-30',
 
-  // Headline numbers switch to crores from this many lakhs (100 lakhs = 1 crore).
+  // Amounts in the text switch to crores from this many lakhs (100 lakhs = 1 crore).
   croresFromLakhs: 100,
 
   // How much to show before "Show more".

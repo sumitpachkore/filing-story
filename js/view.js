@@ -10,9 +10,14 @@ export function el(tag, attributes = {}, ...children) {
   for (const [name, value] of Object.entries(attributes)) {
     if (value !== false && value !== null && value !== undefined) node.setAttribute(name, value === true ? '' : value);
   }
-  node.append(...children.flat().filter((child) => child !== '' && child !== null && child !== undefined));
+  node.append(...children.flat()
+    .filter((child) => child !== '' && child !== null && child !== undefined)
+    .map((child) => (typeof child === 'string' ? keepAmountsWhole(child) : child)));
   return node;
 }
+
+// Stops a line break between "₹45" and "lakh".
+const keepAmountsWhole = (text) => text.replace(/(₹[\d,.]+) (lakh|crore)/g, '$1\u00a0$2');
 
 export function showStory(story, sourceText) {
   document.title = `${story.company}: a story from its filings`;
@@ -71,7 +76,7 @@ function opening({ headline, summary, latest, issues }) {
   return [
     el('div', { class: 'opening' },
       el('div', {},
-        el('h1', {}, headline.replace(/ (lakh|crore)/g, '\u00a0$1')),
+        el('h1', {}, headline),
         el('p', { class: 'summary' }, summary.join(' ')),
         issues.length ? el('p', { class: 'data-note' },
           `We found ${issues.length} ${issues.length === 1 ? 'issue' : 'issues'} in this data. `, el('a', { href: '#found' }, 'See what we did')) : ''),

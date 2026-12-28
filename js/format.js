@@ -9,8 +9,8 @@ const minus = (value) => (value < 0 ? '−' : '');
 
 export const lakhs = (value) => `${minus(value)}₹${number(value, 2)} lakh`;
 
-// For large headline numbers only. Everything that is compared stays in lakhs.
-export const headline = (value) => (Math.abs(value) >= SETTINGS.croresFromLakhs
+// For text: crores from ₹1 crore up, lakhs below. Charts use lakhs() and bare() instead.
+export const money = (value) => (Math.abs(value) >= SETTINGS.croresFromLakhs
   ? `${minus(value)}₹${number(value / 100, 2)} crore`
   : lakhs(value));
 
